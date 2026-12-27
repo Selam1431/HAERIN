@@ -69,6 +69,15 @@ public class AuthenticationController {
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {
 
+        // this prevents registration when the passwords are different
+        if (!newUser.getPassword().equals(newUser.getConfirmPassword()))
+        {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Passwords do not match."
+            );
+        }
+
         boolean exists = userService.exists(newUser.getUsername());
         if (exists)
         {
@@ -77,7 +86,7 @@ public class AuthenticationController {
         }
 
         // create user
-        User user = userService.create(new User(0, newUser.getUsername(), newUser.getPassword(), newUser.getRole()));
+        User user = userService.create(new User(0, newUser.getUsername(), newUser.getPassword(), "ROLE_USER"));
 
         // create profile
         Profile profile = new Profile();
