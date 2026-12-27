@@ -10,4 +10,6 @@ import java.util.List;
 public interface ProductRepository extends JpaRepository<Product, Integer>
 {
     List<Product> findByCategoryId(int categoryId);
+    boolean existsByCategoryId(int categoryId);// this avoids unnecessary data retrieval
+
 }
