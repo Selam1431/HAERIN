@@ -13,28 +13,28 @@ public class Product
     @Column(name = "product_id")
     private int productId;
 
-    @Column(name = "name")
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name = "price")
+    @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
-    @Column(name = "category_id")
+    @Column(name = "category_id", nullable = false)
     private int categoryId;
 
     @Column(name = "description")
     private String description;
 
-    @Column(name = "subcategory")
+    @Column(name = "subcategory", length = 20)
     private String subCategory;
 
-    @Column(name = "stock")
+    @Column(name = "stock", nullable = false)
     private int stock;
 
-    @Column(name = "featured")
+    @Column(name = "featured", nullable = false)
     private boolean isFeatured;
 
-    @Column(name = "image_url")
+    @Column(name = "image_url", length = 200)
     private String imageUrl;
 
     public Product()
