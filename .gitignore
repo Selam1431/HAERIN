@@ -40,3 +40,4 @@ build/
 # Application logs
 *.log
 logs/
+/database/food_store/TEST_DATABASE_PLAN.md
