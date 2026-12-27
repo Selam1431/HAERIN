@@ -17,14 +17,14 @@ public class User {
    @Column(name = "user_id")
    private int id;
 
-   @Column(name = "username")
+   @Column(name = "username", nullable = false, unique = true, length = 50)
    private String username;
 
    @JsonIgnore
-   @Column(name = "hashed_password")
+   @Column(name = "hashed_password", nullable = false, length = 255)
    private String password;
 
-   @Column(name = "role")
+   @Column(name = "role", nullable = false, length = 50)
    private String role;
 
    @JsonIgnore

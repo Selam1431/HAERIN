@@ -10,32 +10,31 @@ public class Profile
     @Column(name = "user_id")
     private int userId;
 
-    @Column(name = "first_name")
+    @Column(name = "first_name", nullable = false)
     private String firstName = "";
 
-    @Column(name = "last_name")
+    @Column(name = "last_name", nullable = false)
     private String lastName = "";
 
-    @Column(name = "phone")
+    @Column(name = "phone", nullable = false)
     private String phone = "";
 
-    @Column(name = "email")
+    @Column(name = "email", nullable = false)
     private String email = "";
 
-    @Column(name = "address")
+    @Column(name = "address", nullable = false)
     private String address = "";
 
-    @Column(name = "city")
+    @Column(name = "city", nullable = false)
     private String city = "";
 
-    @Column(name = "state")
+    @Column(name = "state", nullable = false)
     private String state = "";
 
-    @Column(name = "zip")
+    @Column(name = "zip", nullable = false)
     private String zip = "";
 
-    public Profile()
-    {
+    public Profile() {
     }
 
     public Profile(int userId, String firstName, String lastName, String phone, String email, String address, String city, String state, String zip)
