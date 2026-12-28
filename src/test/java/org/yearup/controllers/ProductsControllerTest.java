@@ -16,6 +16,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.yearup.models.Product;
 import org.yearup.service.ProductService;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -23,6 +28,8 @@ import java.util.List;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @WebMvcTest(ProductsController.class)
 @Import(ProductsControllerTest.TestSecurityConfig.class)
@@ -36,6 +43,18 @@ class ProductsControllerTest {
 
     private Product bananas;
     private Product ginger;
+    private static final String VALID_PRODUCT_JSON = """
+        {
+            "name": "Organic Bananas",
+            "price": 3.99,
+            "categoryId": 1,
+            "description": "Fresh organic bananas",
+            "subCategory": "Fruit",
+            "stock": 150,
+            "imageUrl": "bananas.jpg",
+            "featured": true
+        }
+        """;
 
     @TestConfiguration
     @EnableWebSecurity
@@ -237,5 +256,246 @@ class ProductsControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(productService);
+    }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void update_shouldAllowAdminToUpdateStock() throws Exception
+    {
+        bananas.setStock(150);
+
+        when(productService.getById(1))
+                .thenReturn(bananas);
+
+        when(productService.update(eq(1), any(Product.class)))
+                .thenReturn(bananas);
+
+        mockMvc.perform(put("/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_PRODUCT_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stock").value(150))
+                .andExpect(jsonPath("$.productId").value(1));
+
+        verify(productService).update(
+                eq(1),
+                argThat(product -> product.getStock() == 150)
+        );
+    }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void update_shouldRejectNegativeStock() throws Exception
+    {
+        String invalidJson = VALID_PRODUCT_JSON
+                .replace("\"stock\": 150", "\"stock\": -10");
+
+        mockMvc.perform(put("/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidJson))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(productService);
+    }
+    @Test
+    @WithMockUser(roles = "USER")
+    void update_shouldRejectCustomer() throws Exception
+    {
+        mockMvc.perform(put("/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_PRODUCT_JSON))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(productService);
+    }
+    @Test
+    void update_shouldRejectUnauthenticatedUser() throws Exception
+    {
+        mockMvc.perform(put("/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_PRODUCT_JSON))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(productService);
+    }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void update_shouldReturn404ForMissingProduct() throws Exception
+    {
+        when(productService.getById(9999))
+                .thenReturn(null);
+
+        mockMvc.perform(put("/products/9999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_PRODUCT_JSON))
+                .andExpect(status().isNotFound());
+
+        verify(productService, never())
+                .update(anyInt(), any(Product.class));
+    }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void create_shouldAllowAdminToCreateProduct() throws Exception
+    {
+        when(productService.create(any(Product.class)))
+                .thenReturn(bananas);
+
+        mockMvc.perform(post("/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_PRODUCT_JSON))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.productId").value(1))
+                .andExpect(jsonPath("$.name").value("Organic Bananas"));
+
+        verify(productService).create(any(Product.class));
+    }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void create_shouldRejectNegativeStock() throws Exception
+    {
+        String invalidJson = VALID_PRODUCT_JSON
+                .replace("\"stock\": 150", "\"stock\": -10");
+
+        mockMvc.perform(post("/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidJson))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(productService);
+    }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void create_shouldRejectBlankName() throws Exception
+    {
+        String invalidJson = VALID_PRODUCT_JSON
+                .replace("\"Organic Bananas\"", "\"   \"");
+
+        mockMvc.perform(post("/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidJson))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(productService);
+    }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void create_shouldRejectNegativePrice() throws Exception
+    {
+        String invalidJson = VALID_PRODUCT_JSON
+                .replace("\"price\": 3.99", "\"price\": -3.99");
+
+        mockMvc.perform(post("/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidJson))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(productService);
+    }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void create_shouldRejectNonexistentCategory() throws Exception
+    {
+        String invalidJson = VALID_PRODUCT_JSON
+                .replace("\"categoryId\": 1", "\"categoryId\": 9999");
+
+        when(productService.create(any(Product.class)))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Category does not exist"
+                ));
+
+        mockMvc.perform(post("/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidJson))
+                .andExpect(status().isBadRequest());
+
+        verify(productService).create(
+                argThat(product -> product.getCategoryId() == 9999)
+        );
+    }
+    @Test
+    @WithMockUser(roles = "USER")
+    void create_shouldRejectCustomer() throws Exception
+    {
+        mockMvc.perform(post("/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_PRODUCT_JSON))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(productService);
+    }
+    @Test
+    void create_shouldRejectUnauthenticatedUser() throws Exception
+    {
+        mockMvc.perform(post("/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_PRODUCT_JSON))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(productService);
+    }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void delete_shouldAllowAdminToDeleteProduct() throws Exception
+    {
+        when(productService.getById(1))
+                .thenReturn(bananas);
+
+        mockMvc.perform(delete("/products/1"))
+                .andExpect(status().isNoContent());
+
+        verify(productService).delete(1);
+    }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void delete_shouldReturn404ForMissingProduct() throws Exception
+    {
+        when(productService.getById(9999))
+                .thenReturn(null);
+
+        mockMvc.perform(delete("/products/9999"))
+                .andExpect(status().isNotFound());
+
+        verify(productService, never()).delete(anyInt());
+    }
+    @Test
+    @WithMockUser(roles = "USER")
+    void delete_shouldRejectCustomer() throws Exception
+    {
+        mockMvc.perform(delete("/products/1"))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(productService);
+    }
+    @Test
+    void delete_shouldRejectUnauthenticatedUser() throws Exception
+    {
+        mockMvc.perform(delete("/products/1"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(productService);
+    }
+    @Test
+    void getById_shouldReturnProductWithoutAuthentication() throws Exception
+    {
+        when(productService.getById(1))
+                .thenReturn(bananas);
+
+        mockMvc.perform(get("/products/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.productId").value(1))
+                .andExpect(jsonPath("$.name").value("Organic Bananas"))
+                .andExpect(jsonPath("$.stock").value(100));
+
+        verify(productService).getById(1);
+    }
+    @Test
+    void getById_shouldReturn404ForMissingProduct() throws Exception
+    {
+        when(productService.getById(9999))
+                .thenReturn(null);
+
+        mockMvc.perform(get("/products/9999"))
+                .andExpect(status().isNotFound());
+
+        verify(productService).getById(9999);
     }
 }

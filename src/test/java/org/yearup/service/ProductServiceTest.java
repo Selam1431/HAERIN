@@ -15,12 +15,18 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import org.yearup.repository.CategoryRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 class ProductServiceTest {
 
     @Mock
     private ProductRepository productRepository;
+    @Mock
+    private CategoryRepository categoryRepository;
 
     @InjectMocks
     private ProductService productService;
@@ -179,5 +185,68 @@ class ProductServiceTest {
                 productService.search(999, null, null, null);
 
         assertTrue(result.isEmpty());
+    }
+    @Test
+    void update_shouldUpdateStock()
+    {
+        bananas.setStock(100);
+
+        Product updatedProduct = new Product();
+        updatedProduct.setName("Organic Bananas");
+        updatedProduct.setPrice(new BigDecimal("3.99"));
+        updatedProduct.setCategoryId(1);
+        updatedProduct.setStock(150);
+
+        when(productRepository.findById(1))
+                .thenReturn(Optional.of(bananas));
+
+        when(categoryRepository.existsById(1))
+                .thenReturn(true);
+
+        when(productRepository.save(bananas))
+                .thenReturn(bananas);
+
+        Product result = productService.update(1, updatedProduct);
+
+        assertEquals(150, result.getStock());
+        assertEquals(1, result.getProductId());
+
+        verify(productRepository).save(bananas);
+    }
+    @Test
+    void create_shouldSaveProductWithValidCategory()
+    {
+        when(categoryRepository.existsById(1))
+                .thenReturn(true);
+
+        when(productRepository.save(bananas))
+                .thenReturn(bananas);
+
+        Product result = productService.create(bananas);
+
+        assertEquals(0, result.getProductId());
+        assertEquals("Organic Bananas", result.getName());
+
+        verify(categoryRepository).existsById(1);
+        verify(productRepository).save(bananas);
+    }
+    @Test
+    void create_shouldRejectNonexistentCategory()
+    {
+        bananas.setCategoryId(9999);
+
+        when(categoryRepository.existsById(9999))
+                .thenReturn(false);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> productService.create(bananas)
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST,
+                exception.getStatusCode());
+
+        verify(productRepository, never())
+                .save(any(Product.class));
     }
 }
