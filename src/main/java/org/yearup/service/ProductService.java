@@ -83,5 +83,9 @@ public class ProductService
             );
         }
     }
+    public List<Product> getByIds(List<Integer> productIds)
+    {
+        return productRepository.findAllById(productIds);
+    }
 
 }
