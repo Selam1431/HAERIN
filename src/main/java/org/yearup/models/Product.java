@@ -3,6 +3,7 @@ package org.yearup.models;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "products")
@@ -13,27 +14,36 @@ public class Product
     @Column(name = "product_id")
     private int productId;
 
+    @NotBlank(message = "Product name is required")
+    @Size(max = 100, message = "Product name cannot exceed 100 characters")
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
+    @NotNull(message = "Price is required")
+    @Positive(message = "Price must be greater than zero")
+    @Digits(integer = 8, fraction = 2, message = "Invalid price format")
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    @Positive(message = "Category ID must be greater than zero")
     @Column(name = "category_id", nullable = false)
     private int categoryId;
 
     @Column(name = "description")
     private String description;
 
+    @Size(max = 20, message = "Subcategory cannot exceed 20 characters")
     @Column(name = "subcategory", length = 20)
     private String subCategory;
 
+    @PositiveOrZero(message = "Stock cannot be negative")
     @Column(name = "stock", nullable = false)
     private int stock;
 
     @Column(name = "featured", nullable = false)
     private boolean isFeatured;
 
+    @Size(max = 200, message = "Image URL cannot exceed 200 characters")
     @Column(name = "image_url", length = 200)
     private String imageUrl;
 
