@@ -6,6 +6,10 @@ import org.yearup.models.User;
 import org.yearup.repository.UserRepository;
 
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UserService
@@ -37,6 +41,15 @@ public class UserService
         User user = userRepository.findByUsername(username);
         return user != null ? user.getId() : -1;
     }
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockUserForCartUpdate(int userId)
+    {
+        userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
+    }
 
     public boolean exists(String username)
     {
@@ -49,4 +62,5 @@ public class UserService
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
+
 }
