@@ -30,6 +30,10 @@ public class OrderLineItem
             precision = 10, scale = 2)
     private BigDecimal discount = BigDecimal.ZERO;
 
+    // The name at checkout. Null for orders placed before names were saved.
+    @Column(name = "product_name", length = 100)
+    private String productName;
+
     // Required by JPA
     public OrderLineItem()
     {
@@ -105,5 +109,15 @@ public class OrderLineItem
     public void setDiscount(BigDecimal discount)
     {
         this.discount = discount;
+    }
+
+    public String getProductName()
+    {
+        return productName;
+    }
+
+    public void setProductName(String productName)
+    {
+        this.productName = productName;
     }
 }

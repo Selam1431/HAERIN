@@ -36,6 +36,10 @@ public class Order
             precision = 10, scale = 2)
     private BigDecimal shippingAmount = BigDecimal.ZERO;
 
+    // The name at checkout. Null for orders placed before names were saved.
+    @Column(name = "customer_name", length = 101)
+    private String customerName;
+
     // Required by JPA
     public Order()
     {
@@ -134,5 +138,15 @@ public class Order
     public void setShippingAmount(BigDecimal shippingAmount)
     {
         this.shippingAmount = shippingAmount;
+    }
+
+    public String getCustomerName()
+    {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName)
+    {
+        this.customerName = customerName;
     }
 }

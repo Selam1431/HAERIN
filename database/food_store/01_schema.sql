@@ -82,6 +82,8 @@ CREATE TABLE orders (
     state VARCHAR(50) NOT NULL,
     zip VARCHAR(20) NOT NULL,
     shipping_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    -- First and last name at checkout. NULL: placed before names were saved.
+    customer_name VARCHAR(101) NULL,
     PRIMARY KEY (order_id),
     FOREIGN KEY (user_id) REFERENCES users(user_id),
     CONSTRAINT ck_orders_shipping CHECK (shipping_amount >= 0)
@@ -94,6 +96,8 @@ CREATE TABLE order_line_items (
     sales_price DECIMAL(10, 2) NOT NULL,
     quantity INT NOT NULL,
     discount DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    -- The product's name at checkout. NULL: placed before names were saved.
+    product_name VARCHAR(100) NULL,
     PRIMARY KEY (order_line_item_id),
     FOREIGN KEY (order_id) REFERENCES orders(order_id),
     FOREIGN KEY (product_id) REFERENCES products(product_id),

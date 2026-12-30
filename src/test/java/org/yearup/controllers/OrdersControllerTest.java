@@ -2,6 +2,8 @@ package org.yearup.controllers;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -9,6 +11,9 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
@@ -24,6 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.User;
 import org.yearup.models.dto.OrderResponseDto;
 import org.yearup.models.dto.OrderItemResponseDto;
+import org.yearup.models.dto.OrderPageRequestDto;
 import org.yearup.service.OrderService;
 import org.yearup.service.UserService;
 
@@ -118,11 +124,13 @@ class OrdersControllerTest
         orderResponse = new OrderResponseDto(
                 101,
                 LocalDateTime.of(2026, 12, 27, 18, 30),
+                "Test Customer",
                 "123 Main Street",
                 "Seattle",
                 "WA",
                 "98101",
                 List.of(bananas, ginger),
+                true,
                 new BigDecimal("13.95"),
                 new BigDecimal("0.00"),
                 new BigDecimal("0.00"),
@@ -420,11 +428,13 @@ class OrdersControllerTest
         OrderResponseDto secondOrder = new OrderResponseDto(
                 102,
                 LocalDateTime.of(2026, 12, 27, 19, 0),
+                "Second Customer",
                 "456 Lake Street",
                 "Bellevue",
                 "WA",
                 "98004",
                 orderResponse.items(),
+                true,
                 orderResponse.subtotal(),
                 orderResponse.shippingAmount(),
                 orderResponse.discount(),
@@ -465,5 +475,125 @@ class OrdersControllerTest
                 .andExpect(status().isCreated());
 
         verify(orderService).checkout(3);
+    }
+
+    // ==========================================
+    // ORDER HISTORY TESTS
+    // ==========================================
+
+    // Test 17: List the customer's orders.
+    @Test
+    @WithMockUser(username = "customer1", roles = "USER")
+    void getOrders_shouldReturnOwnOrders() throws Exception
+    {
+        when(userService.getByUserName("customer1")).thenReturn(customer);
+        when(orderService.getOrders(1, new OrderPageRequestDto(2, 5)))
+                .thenReturn(new PageImpl<>(List.of(orderResponse),
+                        PageRequest.of(2, 5), 11));
+
+        mockMvc.perform(get("/orders").param("userId", "2")
+                        .param("page", "2").param("size", "5"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "11"))
+                .andExpect(jsonPath("$[0].customerName").value("Test Customer"))
+                .andExpect(jsonPath("$[0].productNamesRecorded").value(true))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].orderId").value(101))
+                .andExpect(jsonPath("$[0].items[0].salesPrice").value(3.99))
+                .andExpect(jsonPath("$[0].total").value(13.95));
+
+        verify(orderService).getOrders(1, new OrderPageRequestDto(2, 5));
+        verifyNoMoreInteractions(orderService);
+    }
+
+    // Test 18: No orders is an empty list, not an error.
+    @Test
+    @WithMockUser(username = "customer1", roles = "USER")
+    void getOrders_shouldReturnEmptyList() throws Exception
+    {
+        when(userService.getByUserName("customer1")).thenReturn(customer);
+        // Without parameters: the first 20 orders
+        when(orderService.getOrders(1, new OrderPageRequestDto(0, 20)))
+                .thenReturn(Page.empty());
+
+        mockMvc.perform(get("/orders").header("Origin", "http://shop.test"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "0"))
+                .andExpect(header().string(
+                        "Access-Control-Expose-Headers", "X-Total-Count"))
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"page=-1", "page=100001", "page=abc", "page=1.5",
+            "page=99999999999", "size=0", "size=-5", "size=51", "size=all"})
+    @WithMockUser(username = "customer1", roles = "USER")
+    void getOrders_shouldReturn400_whenPagingIsInvalid(String query)
+            throws Exception
+    {
+        mockMvc.perform(get("/orders?" + query))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(orderService);
+    }
+
+    // Test 19: Retrieve one order.
+    @Test
+    @WithMockUser(username = "customer1", roles = "USER")
+    void getOrder_shouldReturnOrder() throws Exception
+    {
+        when(userService.getByUserName("customer1")).thenReturn(customer);
+        when(orderService.getOrder(1, 101)).thenReturn(orderResponse);
+
+        mockMvc.perform(get("/orders/101"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orderId").value(101))
+                .andExpect(jsonPath("$.address").value("123 Main Street"))
+                .andExpect(jsonPath("$.items.length()").value(2));
+    }
+
+    // Test 20: Another customer's order looks like no order at all.
+    @Test
+    @WithMockUser(username = "customer2", roles = "USER")
+    void getOrder_shouldReturn404_forAnotherCustomersOrder()
+            throws Exception
+    {
+        when(userService.getByUserName("customer2"))
+                .thenReturn(secondCustomer);
+        when(orderService.getOrder(2, 101))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Order not found"
+                ));
+
+        mockMvc.perform(get("/orders/101").param("userId", "1"))
+                .andExpect(status().isNotFound());
+
+        verify(orderService).getOrder(2, 101);
+        verifyNoMoreInteractions(orderService);
+    }
+
+    // Test 21: An ID that is not a number returns 400.
+    @Test
+    @WithMockUser(username = "customer1", roles = "USER")
+    void getOrder_shouldReturn400_whenIdIsInvalid() throws Exception
+    {
+        mockMvc.perform(get("/orders/abc"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(orderService);
+    }
+
+    // Test 22: Reading orders requires authentication.
+    @Test
+    void orderHistory_shouldReturn401_whenUnauthenticated()
+            throws Exception
+    {
+        mockMvc.perform(get("/orders"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/orders/101"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(userService, orderService);
     }
 }

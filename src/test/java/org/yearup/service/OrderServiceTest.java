@@ -11,10 +11,14 @@ import org.mockito.InOrder;
 import org.mockito.Captor;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import org.yearup.models.*;
+import org.yearup.models.dto.OrderPageRequestDto;
 import org.yearup.models.dto.OrderResponseDto;
 import org.yearup.models.dto.OrderItemResponseDto;
 
@@ -23,7 +27,9 @@ import org.yearup.repository.OrderLineItemRepository;
 import org.yearup.repository.ShoppingCartRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -628,5 +634,182 @@ class OrderServiceTest
                 .getByIdsForUpdate(List.of(1, 2));
 
         verifyNoMoreInteractions(productService);
+    }
+
+    // ==========================================
+    // ORDER HISTORY TESTS
+    // ==========================================
+
+    private Order savedOrder(int orderId)
+    {
+        Order order = new Order(USER_ID,
+                LocalDateTime.of(2026, 12, 1, 9, 30),
+                "9 Old Road", "Tacoma", "WA", "98402",
+                new BigDecimal("4.00"));
+        order.setOrderId(orderId);
+        return order;
+    }
+
+    // An order is rebuilt from what checkout saved, not from the products.
+    @Test
+    void getOrder_shouldUseHistoricalPricesDiscountsAndAddress()
+    {
+        bananas.setPrice(new BigDecimal("99.00"));
+
+        when(orderRepository.findByOrderIdAndUserId(ORDER_ID, USER_ID))
+                .thenReturn(Optional.of(savedOrder(ORDER_ID)));
+        when(orderLineItemRepository
+                .findByOrderIdInOrderByOrderLineItemId(List.of(ORDER_ID)))
+                .thenReturn(List.of(
+                        new OrderLineItem(ORDER_ID, 1,
+                                new BigDecimal("3.50"), 2,
+                                new BigDecimal("1.00")),
+                        new OrderLineItem(ORDER_ID, 2,
+                                new BigDecimal("1.99"), 3,
+                                new BigDecimal("0.00"))));
+        when(productService.getByIds(List.of(1, 2)))
+                .thenReturn(List.of(bananas, ginger));
+
+        OrderResponseDto order = orderService.getOrder(USER_ID, ORDER_ID);
+
+        assertEquals("9 Old Road", order.address());
+        // These items have no saved name, so they show the present one and
+        // the answer says so. The customer's name is not guessed.
+        assertEquals("Organic Bananas", order.items().getFirst().productName());
+        assertFalse(order.productNamesRecorded());
+        assertNull(order.customerName());
+        assertEquals(new BigDecimal("3.50"),
+                order.items().getFirst().salesPrice());
+        assertEquals(new BigDecimal("6.00"),
+                order.items().getFirst().lineTotal());
+        assertEquals(new BigDecimal("12.97"), order.subtotal());
+        assertEquals(new BigDecimal("1.00"), order.discount());
+        assertEquals(new BigDecimal("4.00"), order.shippingAmount());
+        assertEquals(new BigDecimal("15.97"), order.total());
+
+        // Reading needs no locks and never touches the cart or the profile.
+        verifyNoInteractions(userService, profileService,
+                shoppingCartRepository);
+    }
+
+    @Test
+    void getOrder_shouldReturn404_whenNotTheCustomersOwn()
+    {
+        when(orderRepository.findByOrderIdAndUserId(ORDER_ID, USER_ID))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> orderService.getOrder(USER_ID, ORDER_ID)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals("Order not found", exception.getReason());
+        verifyNoInteractions(orderLineItemRepository, productService);
+    }
+
+    @Test
+    void getOrders_shouldKeepOrderAndLoadEverythingInOneBatch()
+    {
+        when(orderRepository.findByUserIdOrderByDateDescOrderIdDesc(
+                USER_ID, PageRequest.of(1, 2)))
+                .thenReturn(new PageImpl<>(
+                        List.of(savedOrder(103), savedOrder(102)),
+                        PageRequest.of(1, 2), 5));
+        when(orderLineItemRepository
+                .findByOrderIdInOrderByOrderLineItemId(List.of(103, 102)))
+                .thenReturn(List.of(
+                        new OrderLineItem(102, 1, new BigDecimal("3.99"), 1,
+                                new BigDecimal("0.00")),
+                        new OrderLineItem(103, 1, new BigDecimal("4.99"), 1,
+                                new BigDecimal("0.00"))));
+        when(productService.getByIds(List.of(1)))
+                .thenReturn(List.of(bananas));
+
+        Page<OrderResponseDto> page = orderService.getOrders(
+                USER_ID, new OrderPageRequestDto(1, 2));
+        List<OrderResponseDto> orders = page.getContent();
+
+        assertEquals(5, page.getTotalElements());
+
+        assertEquals(List.of(103, 102),
+                orders.stream().map(OrderResponseDto::orderId).toList());
+        assertEquals(new BigDecimal("4.99"), orders.getFirst().subtotal());
+        assertEquals(new BigDecimal("3.99"), orders.getLast().subtotal());
+        verify(productService, times(1)).getByIds(any());
+    }
+
+    @Test
+    void getOrders_shouldReturnEmptyListWithoutMoreQueries()
+    {
+        when(orderRepository.findByUserIdOrderByDateDescOrderIdDesc(
+                USER_ID, PageRequest.of(0, 20)))
+                .thenReturn(Page.empty(PageRequest.of(0, 20)));
+
+        Page<OrderResponseDto> page = orderService.getOrders(
+                USER_ID, new OrderPageRequestDto(null, null));
+
+        assertTrue(page.isEmpty());
+        assertEquals(0, page.getTotalElements());
+        verifyNoInteractions(orderLineItemRepository, productService);
+    }
+
+    // ==========================================
+    // HISTORICAL NAMES
+    // ==========================================
+
+    @Test
+    void checkout_shouldSnapshotProductAndCustomerNames()
+    {
+        profile.setFirstName("  Ada ");
+        profile.setLastName("Lovelace");
+        mockSuccessfulCheckout();
+
+        OrderResponseDto result = orderService.checkout(USER_ID);
+
+        ArgumentCaptor<Order> order = ArgumentCaptor.forClass(Order.class);
+        verify(orderRepository).save(order.capture());
+        verify(orderLineItemRepository).saveAll(lineItemsCaptor.capture());
+
+        assertEquals("Ada Lovelace", order.getValue().getCustomerName());
+        assertEquals(List.of("Organic Bananas", "Fresh Ginger"),
+                lineItemsCaptor.getValue().stream()
+                        .map(OrderLineItem::getProductName).toList());
+        assertEquals("Ada Lovelace", result.customerName());
+        assertTrue(result.productNamesRecorded());
+    }
+
+    @Test
+    void checkout_shouldSaveNoCustomerName_whenTheProfileHasNone()
+    {
+        profile.setFirstName(" ");
+        profile.setLastName(null);
+        mockSuccessfulCheckout();
+
+        assertNull(orderService.checkout(USER_ID).customerName());
+    }
+
+    @Test
+    void getOrder_shouldUseSavedNames_withoutAskingForProducts()
+    {
+        Order saved = savedOrder(ORDER_ID);
+        saved.setCustomerName("Ada Lovelace");
+        OrderLineItem item = new OrderLineItem(ORDER_ID, 1,
+                new BigDecimal("3.99"), 1, new BigDecimal("0.00"));
+        item.setProductName("Bananas of that day");
+
+        when(orderRepository.findByOrderIdAndUserId(ORDER_ID, USER_ID))
+                .thenReturn(Optional.of(saved));
+        when(orderLineItemRepository
+                .findByOrderIdInOrderByOrderLineItemId(List.of(ORDER_ID)))
+                .thenReturn(List.of(item));
+
+        OrderResponseDto order = orderService.getOrder(USER_ID, ORDER_ID);
+
+        assertEquals("Ada Lovelace", order.customerName());
+        assertEquals("Bananas of that day",
+                order.items().getFirst().productName());
+        assertTrue(order.productNamesRecorded());
+        verifyNoInteractions(productService, profileService);
     }
 }

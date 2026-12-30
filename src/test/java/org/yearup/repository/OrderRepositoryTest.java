@@ -8,11 +8,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+
 import org.yearup.models.Order;
 import org.yearup.models.OrderLineItem;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -299,5 +304,161 @@ class OrderRepositoryTest
         assertEquals("123 Main Street", result.getAddress());
         assertEquals("Seattle", result.getCity());
         assertEquals("98101", result.getZip());
+    }
+
+    // ==========================================
+    // ORDER HISTORY
+    // ==========================================
+
+    private int createSecondCustomer()
+    {
+        entityManager.createNativeQuery("""
+                INSERT INTO users
+                (username, hashed_password, role)
+                VALUES ('secondcustomer', 'test-password', 'ROLE_USER')
+                """).executeUpdate();
+
+        return ((Number) entityManager.createNativeQuery("""
+                SELECT user_id FROM users
+                WHERE username = 'secondcustomer'
+                """).getSingleResult()).intValue();
+    }
+
+    private Order saveOrder(int ownerId, LocalDateTime date)
+    {
+        return orderRepository.saveAndFlush(new Order(
+                ownerId,
+                date,
+                "123 Main Street",
+                "Seattle",
+                "WA",
+                "98101",
+                new BigDecimal("0.00")
+        ));
+    }
+
+    // Test 8: Only the customer's own orders, newest first.
+    @Test
+    void findByUserId_shouldReturnOwnOrdersNewestFirst()
+    {
+        int otherId = createSecondCustomer();
+
+        Order oldest = saveOrder(userId, orderDate.minusDays(3));
+        Order newest = saveOrder(userId, orderDate);
+        saveOrder(otherId, orderDate.plusDays(1));
+        // The same second as the newest order, but saved later
+        Order sameTime = saveOrder(userId, orderDate);
+
+        entityManager.clear();
+
+        List<Integer> orderIds = orderRepository
+                .findByUserIdOrderByDateDescOrderIdDesc(
+                        userId, PageRequest.of(0, 20))
+                .stream().map(Order::getOrderId).toList();
+
+        assertEquals(List.of(sameTime.getOrderId(), newest.getOrderId(),
+                oldest.getOrderId()), orderIds);
+    }
+
+    // Orders of the same second must neither repeat nor go missing.
+    @Test
+    void findByUserId_shouldSplitEqualDatesIntoExactPages()
+    {
+        int otherId = createSecondCustomer();
+        List<Integer> expected = new ArrayList<>();
+
+        for (int i = 0; i < 7; i++)
+        {
+            expected.addFirst(saveOrder(userId, orderDate).getOrderId());
+            saveOrder(otherId, orderDate);
+        }
+
+        entityManager.clear();
+
+        List<Integer> read = new ArrayList<>();
+
+        for (int number = 0; number < 4; number++)
+        {
+            Page<Order> page = orderRepository
+                    .findByUserIdOrderByDateDescOrderIdDesc(
+                            userId, PageRequest.of(number, 3));
+
+            assertEquals(7, page.getTotalElements());
+            assertEquals(List.of(3, 3, 1, 0).get(number),
+                    page.getNumberOfElements());
+            page.forEach(order -> read.add(order.getOrderId()));
+        }
+
+        assertEquals(expected, read);
+    }
+
+    @Test
+    void names_shouldBeOptional_andSurviveLaterChanges()
+    {
+        Order order = createOrder();
+        order.setCustomerName("Test Customer");
+        orderRepository.saveAndFlush(order);
+        int oldOrderId = saveOrder(userId, orderDate).getOrderId();
+
+        OrderLineItem item = new OrderLineItem(order.getOrderId(), productId,
+                new BigDecimal("3.99"), 1, BigDecimal.ZERO);
+        item.setProductName("Order Test Bananas");
+        orderLineItemRepository.saveAndFlush(item);
+
+        entityManager.createNativeQuery("""
+                UPDATE products SET name = 'Renamed' WHERE product_id = :id
+                """).setParameter("id", productId).executeUpdate();
+        entityManager.clear();
+
+        assertEquals("Test Customer", orderRepository
+                .findById(order.getOrderId()).orElseThrow().getCustomerName());
+        assertNull(orderRepository
+                .findById(oldOrderId).orElseThrow().getCustomerName());
+        assertEquals("Order Test Bananas", orderLineItemRepository
+                .findById(item.getOrderLineItemId()).orElseThrow()
+                .getProductName());
+    }
+
+    // Test 9: An order is found only together with its owner.
+    @Test
+    void findByOrderIdAndUserId_shouldRequireTheOwner()
+    {
+        int otherId = createSecondCustomer();
+        int orderId = saveOrder(userId, orderDate).getOrderId();
+
+        entityManager.clear();
+
+        assertTrue(orderRepository
+                .findByOrderIdAndUserId(orderId, userId).isPresent());
+        assertTrue(orderRepository
+                .findByOrderIdAndUserId(orderId, otherId).isEmpty());
+        assertTrue(orderRepository
+                .findByOrderIdAndUserId(-1, userId).isEmpty());
+    }
+
+    // Test 10: Items of the requested orders only, in saved order.
+    @Test
+    void findByOrderIdIn_shouldReturnItemsOfTheseOrders()
+    {
+        Order first = saveOrder(userId, orderDate);
+        Order second = saveOrder(userId, orderDate);
+        Order ignored = saveOrder(userId, orderDate);
+
+        for (Order order : List.of(second, first, ignored, first))
+        {
+            orderLineItemRepository.saveAndFlush(new OrderLineItem(
+                    order.getOrderId(), productId,
+                    new BigDecimal("3.99"), 1, new BigDecimal("0.00")));
+        }
+
+        entityManager.clear();
+
+        List<OrderLineItem> items = orderLineItemRepository
+                .findByOrderIdInOrderByOrderLineItemId(
+                        List.of(first.getOrderId(), second.getOrderId()));
+
+        assertEquals(List.of(second.getOrderId(), first.getOrderId(),
+                        first.getOrderId()),
+                items.stream().map(OrderLineItem::getOrderId).toList());
     }
 }

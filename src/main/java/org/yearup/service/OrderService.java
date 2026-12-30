@@ -1,5 +1,8 @@
 package org.yearup.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
@@ -11,6 +14,7 @@ import org.yearup.models.CartItem;
 import org.yearup.models.Product;
 import org.yearup.models.Profile;
 
+import org.yearup.models.dto.OrderPageRequestDto;
 import org.yearup.models.dto.OrderResponseDto;
 import org.yearup.models.dto.OrderItemResponseDto;
 
@@ -26,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class OrderService
@@ -126,7 +131,7 @@ public class OrderService
             }
         }
 
-        // 7. Create the order and preserve the shipping address.
+        // 7. Create the order and preserve the shipping address and name.
         Order order = new Order(
                 userId,
                 LocalDateTime.now(ZoneOffset.UTC),
@@ -136,6 +141,7 @@ public class OrderService
                 profile.getZip(),
                 new BigDecimal("0.00")
         );
+        order.setCustomerName(fullName(profile));
 
         Order savedOrder = orderRepository.save(order);
 
@@ -149,7 +155,7 @@ public class OrderService
         BigDecimal subtotal = new BigDecimal("0.00");
         BigDecimal totalDiscount = new BigDecimal("0.00");
 
-        // 9. Snapshot product prices, calculate totals,
+        // 9. Snapshot product prices and names, calculate totals,
         // and deduct inventory.
         for (CartItem cartItem : cartItems)
         {
@@ -179,6 +185,8 @@ public class OrderService
                     quantity,
                     lineDiscount
             );
+
+            lineItem.setProductName(product.getName());
 
             orderLineItems.add(lineItem);
 
@@ -217,16 +225,153 @@ public class OrderService
         return new OrderResponseDto(
                 savedOrder.getOrderId(),
                 savedOrder.getDate(),
+                savedOrder.getCustomerName(),
                 savedOrder.getAddress(),
                 savedOrder.getCity(),
                 savedOrder.getState(),
                 savedOrder.getZip(),
                 responseItems,
+                true,
                 subtotal,
                 savedOrder.getShippingAmount(),
                 totalDiscount,
                 total
         );
+    }
+
+    // One page of the customer's orders, newest first
+    @Transactional(readOnly = true)
+    public Page<OrderResponseDto> getOrders(
+            int userId, OrderPageRequestDto pageRequest)
+    {
+        Page<Order> orders = orderRepository
+                .findByUserIdOrderByDateDescOrderIdDesc(userId,
+                        PageRequest.of(pageRequest.page(), pageRequest.size()));
+
+        return new PageImpl<>(toResponses(orders.getContent()),
+                orders.getPageable(), orders.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponseDto getOrder(int userId, int orderId)
+    {
+        // The same answer for an unknown order and for another customer's,
+        // so that changing the ID reveals nothing.
+        Order order = orderRepository.findByOrderIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Order not found"
+                ));
+
+        return toResponses(List.of(order)).getFirst();
+    }
+
+    // Rebuilds confirmations from what checkout saved. Prices, quantities,
+    // discounts, the address and the names are historical.
+    // One more query however many orders there are, or two when an order is
+    // older than the saved names. Its products then show their present names,
+    // and productNamesRecorded says so.
+    private List<OrderResponseDto> toResponses(List<Order> orders)
+    {
+        if (orders.isEmpty())
+        {
+            return List.of();
+        }
+
+        Map<Integer, List<OrderLineItem>> itemsByOrderId =
+                orderLineItemRepository
+                        .findByOrderIdInOrderByOrderLineItemId(
+                                orders.stream().map(Order::getOrderId).toList())
+                        .stream()
+                        .collect(Collectors.groupingBy(
+                                OrderLineItem::getOrderId));
+
+        List<Integer> productIds = itemsByOrderId.values().stream()
+                .flatMap(List::stream)
+                .filter(item -> item.getProductName() == null)
+                .map(OrderLineItem::getProductId)
+                .distinct()
+                .sorted()
+                .toList();
+
+        Map<Integer, String> presentNames = productIds.isEmpty()
+                ? Map.of()
+                : productService.getByIds(productIds).stream()
+                        .collect(Collectors.toMap(
+                                Product::getProductId,
+                                Product::getName
+                        ));
+
+        return orders.stream()
+                .map(order -> toResponse(
+                        order,
+                        itemsByOrderId.getOrDefault(
+                                order.getOrderId(), List.of()),
+                        presentNames
+                ))
+                .toList();
+    }
+
+    private OrderResponseDto toResponse(
+            Order order,
+            List<OrderLineItem> lineItems,
+            Map<Integer, String> presentNames)
+    {
+        List<OrderItemResponseDto> items = new ArrayList<>(lineItems.size());
+
+        BigDecimal subtotal = new BigDecimal("0.00");
+        BigDecimal totalDiscount = new BigDecimal("0.00");
+
+        // The same calculation as at checkout
+        for (OrderLineItem lineItem : lineItems)
+        {
+            BigDecimal lineSubtotal = lineItem.getSalesPrice().multiply(
+                    BigDecimal.valueOf(lineItem.getQuantity())
+            );
+
+            items.add(new OrderItemResponseDto(
+                    lineItem.getProductId(),
+                    lineItem.getProductName() != null
+                            ? lineItem.getProductName()
+                            : presentNames.get(lineItem.getProductId()),
+                    lineItem.getSalesPrice(),
+                    lineItem.getQuantity(),
+                    lineItem.getDiscount(),
+                    lineSubtotal.subtract(lineItem.getDiscount())
+            ));
+
+            subtotal = subtotal.add(lineSubtotal);
+            totalDiscount = totalDiscount.add(lineItem.getDiscount());
+        }
+
+        return new OrderResponseDto(
+                order.getOrderId(),
+                order.getDate(),
+                order.getCustomerName(),
+                order.getAddress(),
+                order.getCity(),
+                order.getState(),
+                order.getZip(),
+                items,
+                lineItems.stream().allMatch(
+                        item -> item.getProductName() != null),
+                subtotal,
+                order.getShippingAmount(),
+                totalDiscount,
+                subtotal.subtract(totalDiscount)
+                        .add(order.getShippingAmount())
+        );
+    }
+
+    // The name as the receipt shows it, or null if the profile has none
+    private String fullName(Profile profile)
+    {
+        String name = Stream.of(profile.getFirstName(), profile.getLastName())
+                .filter(part -> !isBlank(part))
+                .map(String::strip)
+                .collect(Collectors.joining(" "));
+
+        return name.isEmpty() ? null : name;
     }
 
     // Validate required shipping address fields.
