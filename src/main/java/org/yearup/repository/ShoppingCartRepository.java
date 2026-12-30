@@ -14,4 +14,9 @@ public interface ShoppingCartRepository extends JpaRepository<CartItem, Integer>
     CartItem findByUserIdAndProductId(int userId, int productId);
 
     void deleteByUserId(int userId);
+
+    // Returns the number of removed rows: 1, or 0 if it was not in the cart
+    long deleteByUserIdAndProductId(int userId, int productId);
+
+    boolean existsByProductId(int productId);
 }

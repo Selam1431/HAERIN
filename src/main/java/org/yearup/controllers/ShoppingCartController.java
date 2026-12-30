@@ -84,6 +84,18 @@ public class ShoppingCartController
         );
     }
 
+    // DELETE http://localhost:8080/cart/products/15 removes one product, whatever
+    // its quantity, and returns the updated cart
+    @DeleteMapping("/products/{productId}")
+    public ShoppingCart removeProduct(
+            @PathVariable int productId,
+            Principal principal)
+    {
+        int userId = getCurrentUserId(principal);
+
+        return shoppingCartService.removeProduct(userId, productId);
+    }
+
     // add a DELETE method to clear all products from the current users cart
     // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
     @DeleteMapping

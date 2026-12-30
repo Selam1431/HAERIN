@@ -1,15 +1,15 @@
 openapi: 3.0.3
 
 info:
-  title: Capstone API
+  title: HAERIN API
   description: >
-    RESTful API for the Year Up capstone project.
-    Built with Spring Boot 4, Java 17, MySQL, and JWT authentication.
+    REST API for HAERIN, an international grocery store.
+    Built with Java 25, Spring Boot 4, MySQL 8.4 and JWT authentication.
     Authenticate via POST /login to receive a JWT Bearer token.
     Pass it as "Authorization: Bearer {token}" on all protected requests.
     Tokens expire after 30 hours.
     Roles: ROLE_USER (standard user), ROLE_ADMIN (can manage products and categories).
-    Endpoints marked (@todo) are student assignments not yet implemented.
+    This documentation is served only when API_DOCS_ENABLED is true.
   version: 1.0.0
   contact:
     name: Year Up Capstone
@@ -30,7 +30,17 @@ tags:
   - name: Profile
     description: Manage the authenticated user's profile
   - name: Orders
-    description: Checkout and order management
+    description: Checkout
+  - name: Countries
+    description: Explore countries and their cuisines
+  - name: Recipes
+    description: Browse and search published recipes
+  - name: Smart Cart
+    description: Recipes that fit the current user's cart
+  - name: AI Personal Chef
+    description: Recipe discovery from everyday language
+  - name: Monitoring
+    description: Service health
 
 components:
 
@@ -57,23 +67,29 @@ components:
 
     RegisterRequest:
       type: object
-      required: [username, password, confirmPassword, role]
+      required: [username, password, confirmPassword]
+      description: New accounts always get ROLE_USER. A role in the request is ignored.
       properties:
         username:
           type: string
+          minLength: 1
+          maxLength: 50
+          pattern: '\S'
+          description: Must not be blank. Stored exactly as sent. Letter case does not make a username unique.
           example: johndoe
         password:
           type: string
           format: password
+          minLength: 1
+          maxLength: 72
+          description: At most 72 bytes in UTF-8, so fewer characters if some are not ASCII
           example: "p@ssw0rd"
         confirmPassword:
           type: string
           format: password
+          minLength: 1
+          description: Must equal password
           example: "p@ssw0rd"
-        role:
-          type: string
-          example: ROLE_USER
-          enum: [ROLE_USER, ROLE_ADMIN]
 
     LoginResponse:
       type: object
@@ -86,7 +102,7 @@ components:
 
     User:
       type: object
-      description: Authenticated user record. Password is never returned.
+      description: The password is never returned.
       properties:
         id:
           type: integer
@@ -94,9 +110,6 @@ components:
         username:
           type: string
           example: johndoe
-        role:
-          type: string
-          example: ROLE_USER
         authorities:
           type: array
           items:
@@ -114,51 +127,117 @@ components:
       properties:
         productId:
           type: integer
-          readOnly: true
           example: 1
         name:
           type: string
-          example: "Smartphone"
+          maxLength: 100
+          example: "Organic Bananas"
         price:
           type: number
           format: decimal
-          example: 499.99
+          minimum: 0
+          exclusiveMinimum: true
+          description: At most 8 digits before and 2 after the decimal point
+          example: 3.99
         categoryId:
           type: integer
+          minimum: 1
           example: 1
         description:
           type: string
-          example: "A powerful and feature-rich smartphone."
+          nullable: true
+          example: "Bunch of six ripe organic bananas."
         subCategory:
           type: string
-          example: "Black"
+          nullable: true
+          maxLength: 20
+          example: "Fruit"
         stock:
           type: integer
-          example: 50
+          minimum: 0
+          example: 100
         featured:
           type: boolean
-          example: false
+          example: true
         imageUrl:
           type: string
-          example: "smartphone.jpg"
+          nullable: true
+          maxLength: 200
+          example: "bananas.jpg"
+
+    ProductRequest:
+      type: object
+      required: [name, price, categoryId]
+      description: The category must exist. An omitted stock is 0 and an omitted featured is false.
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          example: "Organic Bananas"
+        price:
+          type: number
+          format: decimal
+          minimum: 0
+          exclusiveMinimum: true
+          description: At most 8 digits before and 2 after the decimal point
+          example: 3.99
+        categoryId:
+          type: integer
+          minimum: 1
+          example: 1
+        description:
+          type: string
+          nullable: true
+          example: "Bunch of six ripe organic bananas."
+        subCategory:
+          type: string
+          nullable: true
+          maxLength: 20
+          example: "Fruit"
+        stock:
+          type: integer
+          minimum: 0
+          example: 100
+        featured:
+          type: boolean
+          example: true
+        imageUrl:
+          type: string
+          nullable: true
+          maxLength: 200
+          example: "bananas.jpg"
 
     Category:
       type: object
       properties:
         categoryId:
           type: integer
-          readOnly: true
           example: 1
         name:
           type: string
-          example: "Electronics"
+          maxLength: 100
+          example: "Fresh Market"
         description:
           type: string
-          example: "Gadgets and consumer electronics"
+          nullable: true
+          example: "Meat, vegetables, herbs and fruit for international cooking."
+
+    CategoryRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          example: "Fresh Market"
+        description:
+          type: string
+          nullable: true
+          example: "Meat, vegetables, herbs and fruit for international cooking."
 
     ShoppingCart:
       type: object
-      description: The current user's cart. Items map is keyed by productId.
+      description: The current user's cart. The items map is keyed by product ID.
       properties:
         items:
           type: object
@@ -168,36 +247,22 @@ components:
             "1":
               product:
                 productId: 1
-                name: "Smartphone"
-                price: 499.99
+                name: "Organic Bananas"
+                price: 3.99
                 categoryId: 1
-                description: "A powerful and feature-rich smartphone."
-                subCategory: "Black"
-                stock: 50
-                featured: false
-                imageUrl: "smartphone.jpg"
+                description: "Bunch of six ripe organic bananas."
+                subCategory: "Fruit"
+                stock: 100
+                featured: true
+                imageUrl: "bananas.jpg"
               quantity: 2
               discountPercent: 0
-              lineTotal: 999.98
-            "15":
-              product:
-                productId: 15
-                name: "External Hard Drive"
-                price: 129.99
-                categoryId: 1
-                description: "Expand your storage with this external hard drive."
-                subCategory: "Gray"
-                stock: 25
-                featured: true
-                imageUrl: "external-hard-drive.jpg"
-              quantity: 1
-              discountPercent: 0
-              lineTotal: 129.99
+              lineTotal: 7.98
         total:
           type: number
           format: decimal
           readOnly: true
-          example: 1129.97
+          example: 7.98
 
     ShoppingCartItem:
       type: object
@@ -215,7 +280,7 @@ components:
           type: number
           format: decimal
           readOnly: true
-          example: 999.98
+          example: 7.98
 
     UpdateCartItemRequest:
       type: object
@@ -228,54 +293,98 @@ components:
 
     Profile:
       type: object
+      description: Fields are empty strings until the customer fills them in.
       properties:
         userId:
           type: integer
-          readOnly: true
           example: 1
         firstName:
           type: string
+          maxLength: 50
           example: "John"
         lastName:
           type: string
+          maxLength: 50
           example: "Doe"
         phone:
           type: string
+          maxLength: 20
           example: "555-867-5309"
         email:
           type: string
-          format: email
+          maxLength: 200
           example: "john.doe@example.com"
         address:
           type: string
+          maxLength: 200
           example: "123 Main St"
         city:
           type: string
-          example: "Anytown"
+          maxLength: 50
+          example: "Dallas"
         state:
           type: string
-          example: "NY"
+          maxLength: 50
+          example: "TX"
         zip:
           type: string
-          example: "12345"
+          maxLength: 20
+          example: "75001"
+
+    UpdateProfileRequest:
+      type: object
+      required: [firstName, lastName, phone, email, address, city, state, zip]
+      description: Every field is required, but may be empty. The email must be empty or valid. Checkout needs a complete address.
+      properties:
+        firstName:
+          type: string
+          maxLength: 50
+          example: "John"
+        lastName:
+          type: string
+          maxLength: 50
+          example: "Doe"
+        phone:
+          type: string
+          maxLength: 20
+          example: "555-867-5309"
+        email:
+          type: string
+          maxLength: 200
+          example: "john.doe@example.com"
+        address:
+          type: string
+          maxLength: 200
+          example: "123 Main St"
+        city:
+          type: string
+          maxLength: 50
+          example: "Dallas"
+        state:
+          type: string
+          maxLength: 50
+          example: "TX"
+        zip:
+          type: string
+          maxLength: 20
+          example: "75001"
 
     Order:
       type: object
-      description: A completed order created from the user's shopping cart at checkout.
+      description: The confirmation returned by checkout
       properties:
         orderId:
           type: integer
-          readOnly: true
           example: 42
-        userId:
-          type: integer
-          readOnly: true
-          example: 1
         date:
           type: string
-          format: date
-          readOnly: true
-          example: "2026-02-25"
+          description: Order time in UTC, without an offset
+          example: "2026-02-25T18:30:00"
+        customerName:
+          type: string
+          nullable: true
+          description: First and last name at checkout. Null for orders placed before names were saved.
+          example: "Joe Joesephus"
         address:
           type: string
           example: "123 Main St"
@@ -288,43 +397,63 @@ components:
         zip:
           type: string
           example: "75001"
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        productNamesRecorded:
+          type: boolean
+          description: False for orders placed before names were saved. Their items show the products' present names.
+          example: true
+        subtotal:
+          type: number
+          format: decimal
+          description: Total of all items before discounts
+          example: 7.98
         shippingAmount:
           type: number
           format: decimal
           example: 0.00
-        lineItems:
-          type: array
-          readOnly: true
-          items:
-            $ref: '#/components/schemas/OrderLineItem'
-
-    OrderLineItem:
-      type: object
-      properties:
-        orderLineItemId:
-          type: integer
-          readOnly: true
-          example: 1
-        orderId:
-          type: integer
-          readOnly: true
-          example: 42
-        product:
-          $ref: '#/components/schemas/Product'
-        quantity:
-          type: integer
-          example: 2
-        salesPrice:
-          type: number
-          format: decimal
-          example: 499.99
         discount:
           type: number
           format: decimal
           example: 0.00
+        total:
+          type: number
+          format: decimal
+          description: Subtotal - discount + shippingAmount
+          example: 7.98
+
+    OrderItem:
+      type: object
+      properties:
+        productId:
+          type: integer
+          example: 1
+        productName:
+          type: string
+          description: Name at checkout, unless the order's productNamesRecorded is false
+          example: "Organic Bananas"
+        salesPrice:
+          type: number
+          format: decimal
+          description: Price of one unit at checkout
+          example: 3.99
+        quantity:
+          type: integer
+          example: 2
+        discount:
+          type: number
+          format: decimal
+          example: 0.00
+        lineTotal:
+          type: number
+          format: decimal
+          example: 7.98
 
     ErrorResponse:
       type: object
+      description: Errors from the country, recipe, Shop the Recipe, Smart Cart and AI Personal Chef endpoints, and 409 from deleting a product
       properties:
         status:
           type: integer
@@ -334,7 +463,606 @@ components:
           example: "Not Found"
         message:
           type: string
-          example: "Resource not found"
+          example: "Recipe not found"
+
+    BasicErrorResponse:
+      type: object
+      description: Errors from all other endpoints, and every authentication error. The reason is not included.
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          example: 404
+        error:
+          type: string
+          example: "Not Found"
+        path:
+          type: string
+          example: "/products/999"
+
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [UP, DOWN, OUT_OF_SERVICE, UNKNOWN]
+
+    CountrySummary:
+      type: object
+      properties:
+        countryId: { type: integer, example: 1 }
+        isoCode: { type: string, example: KR }
+        name: { type: string, example: South Korea }
+        cuisineName: { type: string, example: Korean }
+        latitude: { type: number, format: decimal, example: 36.5 }
+        longitude: { type: number, format: decimal, example: 127.8 }
+        headline: { type: string, nullable: true, example: "Fire, ferment and balance" }
+
+    CountryDetail:
+      allOf:
+        - $ref: '#/components/schemas/CountrySummary'
+        - type: object
+          properties:
+            description: { type: string, nullable: true }
+            media:
+              type: array
+              items:
+                $ref: '#/components/schemas/MediaAsset'
+
+    MediaAsset:
+      type: object
+      description: Only assets with status READY are returned. Clients must show a fallback when the list is empty.
+      properties:
+        kind: { type: string, enum: [IMAGE, VIDEO, MODEL_3D] }
+        role: { type: string, enum: [HERO, GALLERY, THUMBNAIL, COOKING, INTERACTIVE] }
+        url: { type: string }
+        posterUrl: { type: string, nullable: true }
+        altText: { type: string }
+        sourceUrl: { type: string }
+        author: { type: string }
+        license: { type: string }
+
+    RecipeSummary:
+      type: object
+      properties:
+        recipeId: { type: integer, example: 1 }
+        slug: { type: string, example: bibimbap }
+        name: { type: string, example: Bibimbap }
+        localName: { type: string, nullable: true, example: "비빔밥" }
+        description: { type: string }
+        countryId: { type: integer, example: 1 }
+        countryName: { type: string, example: South Korea }
+        cuisineName: { type: string, example: Korean }
+        servings: { type: integer, example: 4 }
+        totalMinutes: { type: integer, description: Preparation + cooking + resting time, example: 50 }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        spiceLevel: { type: integer, minimum: 0, maximum: 5, example: 2 }
+
+    RecipePage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeSummary'
+        page: { type: integer, example: 0 }
+        size: { type: integer, example: 20 }
+        totalElements: { type: integer, format: int64, example: 12 }
+        totalPages: { type: integer, example: 1 }
+
+    RecipeDetail:
+      type: object
+      properties:
+        recipeId: { type: integer, example: 1 }
+        slug: { type: string, example: bibimbap }
+        name: { type: string, example: Bibimbap }
+        localName: { type: string, nullable: true }
+        description: { type: string }
+        story: { type: string, nullable: true }
+        servings: { type: integer, example: 4 }
+        prepMinutes: { type: integer, example: 20 }
+        cookMinutes: { type: integer, example: 30 }
+        restMinutes: { type: integer, example: 0 }
+        totalMinutes: { type: integer, example: 50 }
+        difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+        spiceLevel: { type: integer, example: 2 }
+        country:
+          type: object
+          properties:
+            countryId: { type: integer, example: 1 }
+            isoCode: { type: string, example: KR }
+            name: { type: string, example: South Korea }
+            cuisineName: { type: string, example: Korean }
+        ingredientTags:
+          type: array
+          description: Preference hints only. A missing tag does NOT mean the recipe is free from an allergen.
+          items:
+            $ref: '#/components/schemas/IngredientTag'
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaAsset'
+
+    IngredientTag:
+      type: string
+      enum: [MEAT, BEEF, PORK, POULTRY, FISH, SHELLFISH, DAIRY, EGG, GLUTEN, SOY, PEANUT, TREE_NUT, SESAME, ALCOHOL, ANIMAL_RENNET]
+
+    RecipeIngredients:
+      type: object
+      description: Quantities are for the recipe's own number of servings.
+      properties:
+        recipeId: { type: integer, example: 1 }
+        recipeName: { type: string, example: Bibimbap }
+        servings: { type: integer, example: 4 }
+        ingredients:
+          type: array
+          items:
+            type: object
+            properties:
+              ingredientId: { type: integer, example: 29 }
+              name: { type: string, example: Soy sauce }
+              displayQuantity: { type: number, format: decimal, description: Amount for the cook to read, example: 2 }
+              displayUnit: { type: string, example: tbsp }
+              requiredQuantity: { type: number, format: decimal, description: The same amount in baseUnit, example: 30 }
+              baseUnit: { type: string, enum: [G, ML, EACH] }
+              preparation: { type: string, nullable: true, example: minced }
+              optional: { type: boolean }
+              staple: { type: boolean, description: Commonly kept at home. It can be bought when products is not empty. }
+              products:
+                type: array
+                description: Empty when no product sold here matches
+                items:
+                  type: object
+                  properties:
+                    productId: { type: integer, example: 29 }
+                    name: { type: string, example: Soy Sauce 500ml }
+                    price: { type: number, format: decimal, example: 4.49 }
+                    packageQuantity: { type: number, format: decimal, description: Amount in one package, example: 500 }
+                    packageUnit: { type: string, enum: [G, ML, EACH] }
+                    inStock: { type: boolean }
+                    imageUrl: { type: string, nullable: true }
+
+    RecipeSteps:
+      type: object
+      properties:
+        recipeId: { type: integer, example: 1 }
+        recipeName: { type: string, example: Bibimbap }
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              stepNumber: { type: integer, example: 1 }
+              instruction: { type: string }
+              timerSeconds: { type: integer, nullable: true, description: Null when the step has no timer, example: 900 }
+
+    ShopRecipeRequest:
+      type: object
+      description: Every field is optional.
+      properties:
+        servings: { type: integer, minimum: 1, maximum: 100, description: Defaults to the recipe's own servings }
+        excludedIngredientIds:
+          type: array
+          maxItems: 100
+          description: Ingredients the customer already has, including staples
+          items: { type: integer, minimum: 1 }
+        includedOptionalIngredientIds:
+          type: array
+          maxItems: 100
+          description: Optional ingredients to add. They are left out by default.
+          items: { type: integer, minimum: 1 }
+        includedStapleIngredientIds:
+          type: array
+          maxItems: 100
+          description: Pantry staples to buy. Staples not listed here or in excludedIngredientIds are reported as unconfirmed.
+          items: { type: integer, minimum: 1 }
+
+    SkippedIngredient:
+      type: object
+      properties:
+        ingredientId: { type: integer, example: 47 }
+        name: { type: string, example: Salt }
+        requiredQuantity: { type: number, format: decimal, example: 4.5 }
+        unit: { type: string, enum: [G, ML, EACH] }
+
+    RecipeCartResponse:
+      type: object
+      properties:
+        recipeId: { type: integer, example: 7 }
+        recipeName: { type: string, example: Shoyu Ramen }
+        originalServings: { type: integer, example: 4 }
+        requestedServings: { type: integer, example: 4 }
+        addedItems:
+          type: array
+          items:
+            type: object
+            properties:
+              ingredientId: { type: integer, example: 42 }
+              ingredientName: { type: string, example: Chicken broth }
+              requiredQuantity: { type: number, format: decimal, description: Amount the recipe needs, example: 1500 }
+              unit: { type: string, enum: [G, ML, EACH] }
+              productId: { type: integer, example: 42 }
+              productName: { type: string, example: Chicken Broth 950ml }
+              packageQuantity: { type: number, format: decimal, description: Amount in one package, example: 950 }
+              packagesAdded: { type: integer, example: 2 }
+              unitPrice: { type: number, format: decimal, example: 3.49 }
+              lineTotal: { type: number, format: decimal, example: 6.98 }
+        addedSubtotal: { type: number, format: decimal, description: Total of this operation only }
+        excluded:
+          type: array
+          items: { $ref: '#/components/schemas/SkippedIngredient' }
+        optionalNotIncluded:
+          type: array
+          items: { $ref: '#/components/schemas/SkippedIngredient' }
+        unconfirmedStaples:
+          type: array
+          description: Staples the customer has neither excluded nor chosen to buy. Ask whether they have them.
+          items: { $ref: '#/components/schemas/SkippedIngredient' }
+        unavailable:
+          type: array
+          description: Selected ingredients without a matching product
+          items: { $ref: '#/components/schemas/SkippedIngredient' }
+        cart:
+          $ref: '#/components/schemas/ShoppingCart'
+
+    Visual:
+      type: object
+      description: >
+        What a client can show. The key is a stable name for the client's own
+        bundled models. It is not a file, and it does not mean an asset exists.
+        UNAVAILABLE means that the client must show its fallback.
+      properties:
+        key: { type: string, example: recipe-beef-tacos }
+        state: { type: string, enum: [READY, UNAVAILABLE] }
+        assets:
+          type: array
+          items: { $ref: '#/components/schemas/MediaAsset' }
+
+    Recommendations:
+      type: object
+      properties:
+        outcome:
+          type: string
+          description: CART_EMPTY and NO_MATCHES come with an empty list
+          enum: [FOUND, CART_EMPTY, NO_MATCHES]
+        totalMatches: { type: integer, description: Matching recipes before the limit, example: 6 }
+        recommendations:
+          type: array
+          items: { $ref: '#/components/schemas/RecipeRecommendation' }
+        notices:
+          type: array
+          description: Must be shown to the customer
+          items: { type: string }
+
+    RecommendationDetail:
+      type: object
+      properties:
+        recommendation: { $ref: '#/components/schemas/RecipeRecommendation' }
+        stages:
+          type: array
+          description: Verified cooking steps in order
+          items: { $ref: '#/components/schemas/CookingStage' }
+        notices:
+          type: array
+          description: Must be shown to the customer
+          items: { type: string }
+
+    RecipeRecommendation:
+      type: object
+      description: >
+        One recipe compared with the cart. The cart holds groceries to buy, not
+        groceries the customer owns.
+      properties:
+        rank: { type: integer, nullable: true, description: Null when one recipe was requested, example: 1 }
+        recipe:
+          type: object
+          properties:
+            recipeId: { type: integer, example: 11 }
+            slug: { type: string, example: beef-tacos }
+            name: { type: string, example: Beef Tacos }
+            localName: { type: string, nullable: true, example: Tacos de carne molida }
+            originalServings: { type: integer, example: 4 }
+            totalMinutes: { type: integer, example: 25 }
+            difficulty: { type: string, enum: [EASY, MEDIUM, HARD] }
+            spiceLevel: { type: integer, minimum: 0, maximum: 5, example: 2 }
+            visual: { $ref: '#/components/schemas/Visual' }
+        country:
+          type: object
+          properties:
+            countryId: { type: integer, example: 6 }
+            isoCode: { type: string, example: MX }
+            name: { type: string, example: Mexico }
+            cuisineName: { type: string, example: Mexican }
+            visual: { $ref: '#/components/schemas/Visual' }
+        servings: { type: integer, description: Servings used for every quantity, example: 4 }
+        match:
+          type: object
+          properties:
+            coveredIngredients: { type: integer, example: 6 }
+            requiredIngredients: { type: integer, example: 7 }
+            percent: { type: integer, nullable: true, description: Fully covered required ingredients. Null when nothing is required., example: 86 }
+            quantityCoveragePercent: { type: number, nullable: true, description: Also counts partial amounts, example: 85.7 }
+        readiness:
+          type: object
+          properties:
+            requiredInCart: { type: boolean, description: The cart holds enough of every required ingredient }
+            missingPurchasable: { type: boolean, description: Everything that is missing can be bought }
+            confirmedAtHome: { type: boolean, description: The customer confirmed every ingredient that is not optional. Only this means ready to cook. }
+        additionalCost: { type: number, format: decimal, description: Cost of the missing packages that can be bought, example: 7.99 }
+        quoteFingerprint: { type: string, description: Send this when adding the missing ingredients, example: 3f5a9c0e7b1d2846a0c4e8f213579bdf3f5a9c0e7b1d2846a0c4e8f213579bdf }
+        ingredients:
+          type: array
+          items: { $ref: '#/components/schemas/IngredientMatch' }
+        summary: { type: string, description: Fixed wording built from verified data. No AI is involved. }
+
+    IngredientMatch:
+      type: object
+      properties:
+        ingredientId: { type: integer, example: 3 }
+        name: { type: string, example: Ground beef }
+        preparation: { type: string, nullable: true, example: finely diced }
+        optional: { type: boolean }
+        staple: { type: boolean }
+        required: { type: boolean, description: Whether it affects the match and the additional cost }
+        coverageStatus: { type: string, enum: [IN_CART, PARTIAL, MISSING, CONFIRMED_BY_CUSTOMER, UNCONFIRMED_STAPLE] }
+        unit: { type: string, enum: [G, ML, EACH] }
+        requiredQuantity: { type: number, format: decimal, example: 500 }
+        cartQuantity: { type: number, format: decimal, description: Total of all products in the cart that supply it, example: 0 }
+        missingQuantity: { type: number, format: decimal, example: 500 }
+        purchaseStatus: { type: string, enum: [NOT_NEEDED, AVAILABLE, INSUFFICIENT_STOCK, NOT_SOLD] }
+        purchase:
+          type: object
+          nullable: true
+          description: Set only when purchaseStatus is AVAILABLE
+          properties:
+            productId: { type: integer, example: 3 }
+            productName: { type: string, example: Ground Beef 500g }
+            packageQuantity: { type: number, format: decimal, example: 500 }
+            packages: { type: integer, example: 1 }
+            unitPrice: { type: number, format: decimal, example: 7.99 }
+            lineTotal: { type: number, format: decimal, example: 7.99 }
+            visual: { $ref: '#/components/schemas/Visual' }
+        cartExceedsStock: { type: boolean, description: The cart holds more of a product than is in stock, so checkout would fail }
+        visual: { $ref: '#/components/schemas/Visual' }
+
+    RecipeSelection:
+      type: object
+      properties:
+        servings: { type: integer, minimum: 1, maximum: 100, description: Defaults to the recipe's own servings }
+        confirmedIngredientIds:
+          type: array
+          maxItems: 100
+          description: Ingredients the customer says they have. Used for this request only.
+          items: { type: integer, minimum: 1 }
+        includedOptionalIngredientIds:
+          type: array
+          maxItems: 100
+          items: { type: integer, minimum: 1 }
+        includedStapleIngredientIds:
+          type: array
+          maxItems: 100
+          description: Staples to buy
+          items: { type: integer, minimum: 1 }
+
+    AddMissingRequest:
+      description: The same choices that produced the recommendation, with its fingerprint. Prices and quantities are never accepted.
+      allOf:
+        - $ref: '#/components/schemas/RecipeSelection'
+        - type: object
+          required: [quoteFingerprint]
+          properties:
+            quoteFingerprint: { type: string, pattern: '^[0-9a-f]{64}$' }
+
+    AddMissingResponse:
+      type: object
+      properties:
+        recipeId: { type: integer, example: 7 }
+        recipeName: { type: string, example: Shoyu Ramen }
+        servings: { type: integer, example: 4 }
+        addedItems:
+          type: array
+          description: Empty when nothing was left to add
+          items:
+            type: object
+            properties:
+              ingredientId: { type: integer, example: 42 }
+              ingredientName: { type: string, example: Chicken broth }
+              missingQuantity: { type: number, format: decimal, example: 550 }
+              unit: { type: string, enum: [G, ML, EACH] }
+              productId: { type: integer, example: 42 }
+              productName: { type: string, example: Chicken Broth 950ml }
+              packageQuantity: { type: number, format: decimal, example: 950 }
+              packagesAdded: { type: integer, example: 1 }
+              unitPrice: { type: number, format: decimal, example: 3.49 }
+              lineTotal: { type: number, format: decimal, example: 3.49 }
+        addedSubtotal: { type: number, format: decimal, example: 18.74 }
+        unavailable:
+          type: array
+          description: Required ingredients that are still missing and cannot be bought
+          items:
+            type: object
+            properties:
+              ingredientId: { type: integer }
+              name: { type: string }
+              missingQuantity: { type: number, format: decimal }
+              unit: { type: string, enum: [G, ML, EACH] }
+              reason: { type: string, enum: [INSUFFICIENT_STOCK, NOT_SOLD] }
+        cart: { $ref: '#/components/schemas/ShoppingCart' }
+
+    Explanation:
+      type: object
+      properties:
+        recipeId: { type: integer, example: 11 }
+        text: { type: string }
+        source:
+          type: string
+          description: AI_SELECTED means a model chose between fixed, verified sentences. It never writes them.
+          enum: [AI_SELECTED, TEMPLATE]
+        fallbackReason:
+          type: string
+          nullable: true
+          enum: [DISABLED, BUSY, UNAVAILABLE, INVALID_RESPONSE, null]
+
+    ChefRequest:
+      type: object
+      description: Unknown fields are rejected, so that a misspelled restriction is never ignored.
+      additionalProperties: false
+      properties:
+        message: { type: string, maxLength: 300, example: "Find spicy Korean food under $20." }
+        criteria: { $ref: '#/components/schemas/ChefCriteria' }
+        limit: { type: integer, minimum: 1, maximum: 10, default: 6 }
+
+    ChefCriteria:
+      type: object
+      description: >
+        Everything the chef understood so far. Keep it on the client and send it
+        back to refine the search. Clients may also change it directly, for
+        example when a customer removes a filter.
+      additionalProperties: false
+      properties:
+        countryIds: { type: array, maxItems: 20, items: { type: integer, minimum: 1 }, description: Any of these cuisines }
+        excludedCountryIds: { type: array, maxItems: 20, items: { type: integer, minimum: 1 } }
+        maxBudget: { type: number, format: decimal, nullable: true, minimum: 0.01, maximum: 10000, description: Compared with the cost named by costs.budgetBasis, example: 19.99 }
+        maxTotalMinutes: { type: integer, nullable: true, minimum: 1, maximum: 1440 }
+        servings: { type: integer, nullable: true, minimum: 1, maximum: 100, description: Null means each recipe's own servings }
+        includedIngredients:
+          type: array
+          maxItems: 20
+          description: At least one group must be in the recipe. Recipes with more of them come first.
+          items:
+            type: object
+            additionalProperties: false
+            required: [anyOf]
+            properties:
+              anyOf: { type: array, minItems: 1, maxItems: 50, items: { type: integer, minimum: 1 }, description: "One wish, such as noodles" }
+        excludedIngredientIds: { type: array, maxItems: 100, items: { type: integer, minimum: 1 } }
+        excludedTags:
+          type: array
+          maxItems: 15
+          description: A preference filter, not an allergy guarantee
+          items: { $ref: '#/components/schemas/IngredientTag' }
+        diets: { type: array, maxItems: 3, items: { type: string, enum: [VEGETARIAN, VEGAN, PESCATARIAN] } }
+        minSpiceLevel: { type: integer, nullable: true, minimum: 0, maximum: 5 }
+        maxSpiceLevel: { type: integer, nullable: true, minimum: 0, maximum: 5 }
+        difficulties: { type: array, maxItems: 3, items: { type: string, enum: [EASY, MEDIUM, HARD] } }
+        useCart: { type: boolean, default: false, description: Only recipes that use the cart. Budgets then mean the cost on top of it. }
+        confirmedIngredientIds: { type: array, maxItems: 100, items: { type: integer, minimum: 1 }, description: Ingredients the customer confirmed having. Never set from a message. }
+        searchText: { type: string, nullable: true, maxLength: 300, description: Words that are not a filter }
+
+    ChefResponse:
+      type: object
+      properties:
+        outcome: { type: string, enum: [FOUND, NO_MATCHES, CART_EMPTY, CLARIFICATION_NEEDED] }
+        criteria: { $ref: '#/components/schemas/ChefCriteria' }
+        understood:
+          type: array
+          description: Every active filter. Show all of them, so that the customer can correct a misunderstanding.
+          items:
+            type: object
+            properties:
+              constraint: { $ref: '#/components/schemas/ChefConstraint' }
+              label: { type: string, example: Up to $19.99 for the full recipe }
+        clarifications:
+          type: array
+          description: Questions to answer first. No recipes are returned with them.
+          items:
+            type: object
+            properties:
+              reason: { type: string, enum: [NOTHING_UNDERSTOOD, UNRESOLVED_RESTRICTION, UNSUPPORTED_RESTRICTION, UNSUPPORTED_LIMIT, AMBIGUOUS_LIMIT, CONFLICT, CUISINE_NOT_AVAILABLE, SUBSTITUTION_NOT_VERIFIED, ACTION_NOT_SUPPORTED] }
+              term: { type: string, nullable: true, description: The unclear part of the message. Escape it like any user input. }
+              message: { type: string }
+              options:
+                type: array
+                description: Suggested answers. Send the criteria of the chosen one.
+                items:
+                  type: object
+                  properties:
+                    label: { type: string }
+                    criteria: { $ref: '#/components/schemas/ChefCriteria' }
+        totalMatches: { type: integer, description: Matching recipes before the limit }
+        results:
+          type: array
+          items: { $ref: '#/components/schemas/ChefResult' }
+        relaxations:
+          type: array
+          description: With NO_MATCHES, single changes that would give results. Diets and exclusions are never relaxed.
+          items:
+            type: object
+            properties:
+              constraint: { $ref: '#/components/schemas/ChefConstraint' }
+              label: { type: string, example: Raise the budget to $24.94 }
+              matches: { type: integer }
+              criteria: { $ref: '#/components/schemas/ChefCriteria' }
+        suggestedConfirmations:
+          type: array
+          description: Ingredients the customer seems to have. Ask, then add the IDs to confirmedIngredientIds.
+          items: { $ref: '#/components/schemas/IngredientReference' }
+        search:
+          type: object
+          properties:
+            mode: { type: string, description: HYBRID compares keywords and meaning, enum: [NOT_NEEDED, HYBRID, KEYWORDS] }
+            fallbackReason: { type: string, nullable: true, enum: [DISABLED, BUSY, UNAVAILABLE, INVALID_RESPONSE, INDEXING, null] }
+        notices:
+          type: array
+          description: Must be shown to the customer
+          items: { type: string }
+
+    ChefResult:
+      type: object
+      properties:
+        recommendation: { $ref: '#/components/schemas/RecipeRecommendation' }
+        costs:
+          type: object
+          properties:
+            fullRecipe: { $ref: '#/components/schemas/ChefCost' }
+            withCart: { $ref: '#/components/schemas/ChefCost' }
+            withConfirmed: { $ref: '#/components/schemas/ChefCost' }
+            withCartAndConfirmed: { $ref: '#/components/schemas/ChefCost' }
+            budgetBasis: { type: string, enum: [FULL_RECIPE, WITH_CART, WITH_CONFIRMED, WITH_CART_AND_CONFIRMED] }
+        matchedIngredientIds: { type: array, items: { type: integer }, description: Requested ingredients that the recipe uses }
+        matchesSearchWords: { type: boolean, nullable: true, description: False when the recipe is only similar in meaning. Null without a search text. }
+        stages:
+          type: array
+          description: Verified cooking steps in order
+          items: { $ref: '#/components/schemas/CookingStage' }
+
+    ChefCost:
+      type: object
+      description: Cost of whole packages that still have to be bought
+      properties:
+        amount: { type: number, format: decimal, example: 18.45 }
+        complete: { type: boolean, description: False when something required cannot be bought. Such a recipe never fits a budget. }
+
+    ChefConstraint:
+      type: string
+      enum: [CUISINE, BUDGET, TIME, SERVINGS, INGREDIENTS, EXCLUSIONS, DIET, SPICE, DIFFICULTY, CART, CONFIRMED_INGREDIENTS, TEXT]
+
+    CookingStage:
+      type: object
+      properties:
+        stepId: { type: integer, example: 52 }
+        stepNumber: { type: integer, example: 1 }
+        instruction: { type: string }
+        timerSeconds: { type: integer, nullable: true, example: 180 }
+
+    IngredientReference:
+      type: object
+      properties:
+        ingredientId: { type: integer, example: 17 }
+        name: { type: string, example: Egg }
+
+    Substitutions:
+      type: object
+      properties:
+        recipeId: { type: integer, example: 7 }
+        recipeName: { type: string, example: Shoyu Ramen }
+        status: { type: string, enum: [NO_VERIFIED_DATA] }
+        withoutVerifiedSubstitution:
+          type: array
+          items: { $ref: '#/components/schemas/IngredientReference' }
+        message: { type: string }
 
 paths:
 
@@ -343,8 +1071,8 @@ paths:
   /login:
     post:
       tags: [Authentication]
-      summary: Login
-      description: Authenticate with username and password. Returns a JWT token for use in all subsequent authenticated requests.
+      summary: Log in
+      description: Returns a JWT for later requests. The token is also sent in the Authorization response header.
       operationId: login
       security: []
       requestBody:
@@ -353,28 +1081,31 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/LoginRequest'
-            example:
-              username: johndoe
-              password: "p@ssw0rd"
       responses:
         '200':
-          description: Login successful. JWT token returned.
+          description: Login successful
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginResponse'
-        '401':
-          description: Invalid credentials
+        '400':
+          description: The request body is missing or not valid JSON
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '401':
+          description: Wrong or missing username or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
   /register:
     post:
       tags: [Authentication]
-      summary: Register new user
-      description: Create a new user account. Passwords must match. Returns the created user (HTTP 201).
+      summary: Register a new user
+      description: Creates an account with ROLE_USER and an empty profile.
       operationId: register
       security: []
       requestBody:
@@ -385,70 +1116,72 @@ paths:
               $ref: '#/components/schemas/RegisterRequest'
       responses:
         '201':
-          description: User registered successfully
+          description: User registered
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
         '400':
-          description: Validation error - passwords do not match or fields are missing
-        '409':
-          description: Username already taken
+          description: A field is missing, blank or too long, the passwords do not match, or the username is taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
   # ========== PRODUCTS ==========
 
   /products:
     get:
       tags: [Products]
-      summary: Search / list products
-      description: Returns all products, optionally filtered by category, price range, and subcategory. All parameters are optional.
+      summary: Search products
+      description: Returns every product that matches all given filters.
       operationId: searchProducts
       security: []
       parameters:
         - name: cat
           in: query
-          description: Filter by category ID
-          required: false
+          description: Category ID
           schema:
             type: integer
           example: 1
         - name: minPrice
           in: query
           description: Minimum price (inclusive)
-          required: false
           schema:
             type: number
-            format: decimal
-          example: 10.00
+          example: 2.00
         - name: maxPrice
           in: query
           description: Maximum price (inclusive)
-          required: false
           schema:
             type: number
-            format: decimal
-          example: 500.00
+          example: 10.00
         - name: subCategory
           in: query
-          description: Filter by subcategory name
-          required: false
+          description: Exact subcategory, ignoring case
           schema:
             type: string
-          example: Black
+          example: Fruit
       responses:
         '200':
-          description: Array of matching products
+          description: Matching products
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/Product'
+        '400':
+          description: A filter has an invalid type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
     post:
       tags: [Products]
-      summary: Add product (Admin only)
-      description: Create a new product. Requires ROLE_ADMIN.
+      summary: Add a product (admin only)
+      description: Creates a product.
       operationId: addProduct
       security:
         - bearerAuth: []
@@ -457,23 +1190,38 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Product'
+              $ref: '#/components/schemas/ProductRequest'
       responses:
-        '200':
+        '201':
           description: Product created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Product'
+        '400':
+          description: Invalid field, or the category does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '401':
           description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '403':
-          description: Forbidden - ROLE_ADMIN required
+          description: ROLE_ADMIN required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
   /products/{id}:
     get:
       tags: [Products]
-      summary: Get product by ID
+      summary: Get a product
+      description: Returns one product.
       operationId: getProductById
       security: []
       parameters:
@@ -485,18 +1233,28 @@ paths:
           example: 1
       responses:
         '200':
-          description: Product found
+          description: The product
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Product'
+        '400':
+          description: ID is not a valid integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '404':
           description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
     put:
       tags: [Products]
-      summary: Update product (Admin only)
-      description: Update an existing product by ID. Requires ROLE_ADMIN.
+      summary: Update a product (admin only)
+      description: Replaces every field of the product.
       operationId: updateProduct
       security:
         - bearerAuth: []
@@ -506,26 +1264,51 @@ paths:
           required: true
           schema:
             type: integer
+          example: 1
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Product'
+              $ref: '#/components/schemas/ProductRequest'
       responses:
         '200':
           description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Invalid ID or field, or the category does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '401':
           description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '403':
-          description: Forbidden - ROLE_ADMIN required
+          description: ROLE_ADMIN required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '404':
           description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
     delete:
       tags: [Products]
-      summary: Delete product (Admin only)
-      description: Delete a product by ID. Requires ROLE_ADMIN.
+      summary: Delete a product (admin only)
+      description: >
+        Deletes a product that nothing refers to. Orders, shopping carts,
+        recipe ingredient links and media are never deleted with it.
       operationId: deleteProduct
       security:
         - bearerAuth: []
@@ -535,28 +1318,57 @@ paths:
           required: true
           schema:
             type: integer
+          example: 1
       responses:
-        '200':
+        '204':
           description: Product deleted
+        '400':
+          description: ID is not a valid integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '401':
           description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '403':
-          description: Forbidden - ROLE_ADMIN required
+          description: ROLE_ADMIN required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '404':
           description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '409':
+          description: The product is still in use, or another request is changing it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 409
+                error: "Conflict"
+                message: "Product cannot be deleted because it is used by: orders, shopping carts"
 
   # ========== CATEGORIES ==========
 
   /categories:
     get:
       tags: [Categories]
-      summary: Get all categories (@todo)
-      description: Returns all product categories. @todo - CategoriesController.getAll() stub exists but is not implemented. The controller is also missing @RestController, @RequestMapping, and @CrossOrigin annotations.
+      summary: List all categories
+      description: Returns every category.
       operationId: getAllCategories
       security: []
       responses:
         '200':
-          description: List of all categories
+          description: All categories
           content:
             application/json:
               schema:
@@ -566,8 +1378,8 @@ paths:
 
     post:
       tags: [Categories]
-      summary: Add category - Admin only (@todo)
-      description: Create a new category. Requires ROLE_ADMIN. @todo - CategoriesController.addCategory() stub exists but is not implemented.
+      summary: Add a category (admin only)
+      description: Creates a category.
       operationId: addCategory
       security:
         - bearerAuth: []
@@ -576,24 +1388,38 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Category'
+              $ref: '#/components/schemas/CategoryRequest'
       responses:
-        '200':
+        '201':
           description: Category created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Category'
+        '400':
+          description: Invalid field
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '401':
           description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '403':
-          description: Forbidden - ROLE_ADMIN required
+          description: ROLE_ADMIN required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
   /categories/{id}:
     get:
       tags: [Categories]
-      summary: Get category by ID (@todo)
-      description: Returns a single category by ID. @todo - CategoriesController.getById() stub exists but is not implemented.
+      summary: Get a category
+      description: Returns one category.
       operationId: getCategoryById
       security: []
       parameters:
@@ -605,18 +1431,28 @@ paths:
           example: 1
       responses:
         '200':
-          description: Category found
+          description: The category
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Category'
+        '400':
+          description: ID is not a valid integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '404':
           description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
     put:
       tags: [Categories]
-      summary: Update category - Admin only (@todo)
-      description: Update a category by ID. Requires ROLE_ADMIN. @todo - CategoriesController.updateCategory() stub exists but is not implemented.
+      summary: Update a category (admin only)
+      description: Replaces the name and description.
       operationId: updateCategory
       security:
         - bearerAuth: []
@@ -626,26 +1462,49 @@ paths:
           required: true
           schema:
             type: integer
+          example: 1
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Category'
+              $ref: '#/components/schemas/CategoryRequest'
       responses:
         '200':
           description: Category updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          description: Invalid ID or field
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '401':
           description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '403':
-          description: Forbidden - ROLE_ADMIN required
+          description: ROLE_ADMIN required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '404':
           description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
     delete:
       tags: [Categories]
-      summary: Delete category - Admin only (@todo)
-      description: Delete a category by ID. Requires ROLE_ADMIN. @todo - CategoriesController.deleteCategory() stub exists but is not implemented.
+      summary: Delete a category (admin only)
+      description: Deletes an empty category.
       operationId: deleteCategory
       security:
         - bearerAuth: []
@@ -655,21 +1514,46 @@ paths:
           required: true
           schema:
             type: integer
+          example: 1
       responses:
-        '200':
+        '204':
           description: Category deleted
+        '400':
+          description: ID is not a valid integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '401':
           description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '403':
-          description: Forbidden - ROLE_ADMIN required
+          description: ROLE_ADMIN required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '404':
           description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '409':
+          description: The category still contains products
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
   /categories/{categoryId}/products:
     get:
       tags: [Categories]
-      summary: Get products in a category (@todo)
-      description: Returns all products belonging to the given category. @todo - CategoriesController.getProductsById() stub exists but is not implemented.
+      summary: List the products in a category
+      description: Returns every product in the category.
       operationId: getProductsByCategory
       security: []
       parameters:
@@ -688,16 +1572,26 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Product'
+        '400':
+          description: ID is not a valid integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '404':
           description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
   # ========== SHOPPING CART ==========
 
   /cart:
     get:
       tags: [Shopping Cart]
-      summary: Get current user's cart (@todo)
-      description: Returns the full shopping cart for the logged-in user, including all items and the computed total. @todo - ShoppingCartController.getCart() stub exists but is not implemented. Controller is also missing @RestController, @RequestMapping, and @CrossOrigin annotations.
+      summary: Get the current user's cart
+      description: Returns every item in the logged-in user's cart and the total calculated by the server. A new or cleared cart has no items.
       operationId: getCart
       security:
         - bearerAuth: []
@@ -710,25 +1604,37 @@ paths:
                 $ref: '#/components/schemas/ShoppingCart'
         '401':
           description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
     delete:
       tags: [Shopping Cart]
-      summary: Clear cart (@todo)
-      description: Deletes all items from the current user's cart. @todo - ShoppingCartController clear cart method is not yet implemented.
+      summary: Clear the cart
+      description: Deletes every item in the current user's cart and returns the empty cart.
       operationId: clearCart
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: Cart cleared
+          description: The empty cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingCart'
         '401':
           description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
   /cart/products/{productId}:
     post:
       tags: [Shopping Cart]
-      summary: Add product to cart (@todo)
-      description: Adds a product to the cart with quantity 1. If the product is already in the cart, increments the quantity by 1. No request body needed - the product ID is in the URL. @todo - ShoppingCartController add-product method is not yet implemented.
+      summary: Add a product to the cart
+      description: Adds one unit of the product. If it is already in the cart, its quantity increases by 1. No request body is needed. Stock is checked here but only reduced at checkout.
       operationId: addProductToCart
       security:
         - bearerAuth: []
@@ -741,21 +1647,41 @@ paths:
             type: integer
           example: 15
       responses:
-        '200':
-          description: Product added or quantity incremented
+        '201':
+          description: Product added. Returns the complete updated cart.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ShoppingCartItem'
+                $ref: '#/components/schemas/ShoppingCart'
+        '400':
+          description: Product ID is not a valid integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '401':
           description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '404':
           description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '409':
+          description: The cart already holds all available stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
     put:
       tags: [Shopping Cart]
-      summary: Update cart item quantity (@todo)
-      description: Sets a new quantity for a product already in the cart. The product must already be in the cart. @todo - ShoppingCartController update-item method is not yet implemented.
+      summary: Update the quantity of a cart item
+      description: Replaces the quantity of a product that is already in the cart.
       operationId: updateCartItem
       security:
         - bearerAuth: []
@@ -777,40 +1703,111 @@ paths:
               quantity: 3
       responses:
         '200':
-          description: Cart item updated
+          description: Quantity updated. Returns the complete updated cart.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ShoppingCartItem'
+                $ref: '#/components/schemas/ShoppingCart'
+        '400':
+          description: Quantity is missing or less than 1, or the request is malformed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '401':
           description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '404':
-          description: Product not in cart
+          description: Product is not in the cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '409':
+          description: Quantity exceeds the available stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+
+    delete:
+      tags: [Shopping Cart]
+      summary: Remove a product from the cart
+      description: Removes the product, whatever its quantity. Other products stay in the cart and stock does not change. Only the logged-in user's cart is affected.
+      operationId: removeCartItem
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          description: ID of the product to remove
+          schema:
+            type: integer
+          example: 15
+      responses:
+        '200':
+          description: Product removed. Returns the complete updated cart.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingCart'
+        '400':
+          description: Product ID is not a valid integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '401':
+          description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '404':
+          description: Product is not in the cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
   # ========== PROFILE ==========
 
   /profile:
     get:
       tags: [Profile]
-      summary: Get current user's profile (@todo)
-      description: Returns the profile for the currently logged-in user. @todo - ProfileController is not yet implemented.
+      summary: Get the current user's profile
+      description: Returns the profile of the logged-in user.
       operationId: getProfile
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: User profile
+          description: The profile
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Profile'
         '401':
-          description: Unauthorized - must be logged in
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '404':
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
     put:
       tags: [Profile]
-      summary: Update current user's profile (@todo)
-      description: Updates the profile for the currently logged-in user. @todo - ProfileController is not yet implemented.
+      summary: Update the current user's profile
+      description: Replaces every field. Leading and trailing spaces are removed. A userId in the request is ignored.
       operationId: updateProfile
       security:
         - bearerAuth: []
@@ -819,7 +1816,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Profile'
+              $ref: '#/components/schemas/UpdateProfileRequest'
       responses:
         '200':
           description: Profile updated
@@ -827,27 +1824,811 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Profile'
+        '400':
+          description: A field is missing, too long or invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '401':
-          description: Unauthorized - must be logged in
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '404':
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
 
   # ========== ORDERS ==========
 
   /orders:
+    get:
+      tags: [Orders]
+      summary: List the current user's orders
+      description: >
+        One page of the logged-in user's orders, newest first. Orders with the
+        same time are sorted by orderId, highest first. A page after the last
+        one is an empty list. Everything is as it was at checkout, also when
+        products or the profile have changed since. See productNamesRecorded for
+        the only exception.
+      operationId: getOrders
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 100000, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200':
+          description: A page of the user's orders
+          headers:
+            X-Total-Count:
+              description: How many orders the user has on all pages together
+              schema: { type: integer, minimum: 0 }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+        '400':
+          description: Invalid page or size
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '401':
+          description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+
     post:
       tags: [Orders]
-      summary: Checkout - create order from cart (@todo)
-      description: Converts the current user's shopping cart into a new order. Creates a record in the orders table and one order line item per cart item, then clears the cart. No request body required. @todo - OrdersController does not yet exist and must be created from scratch.
+      summary: Check out the cart
+      description: >
+        Turns the current user's cart into an order. No request body is needed.
+        The shipping address comes from the user's profile and prices come from
+        the products. In one transaction, the order is saved, stock is reduced
+        and the cart is cleared. If anything fails, nothing changes.
       operationId: checkout
       security:
         - bearerAuth: []
       responses:
-        '200':
-          description: Order created and cart cleared
+        '201':
+          description: Order created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Order'
         '400':
-          description: Cart is empty
+          description: The cart is empty, or the profile has no complete shipping address
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
         '401':
           description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '404':
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '409':
+          description: A product is unavailable or does not have enough stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+
+  /orders/{orderId}:
+    get:
+      tags: [Orders]
+      summary: Get one of the current user's orders
+      description: Returns the order as it was confirmed at checkout. Another user's order answers 404, exactly like an order that does not exist.
+      operationId: getOrderById
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          description: Order ID
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Order ID is not a valid integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '401':
+          description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '404':
+          description: Order not found, or it belongs to another user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+
+  # ========== COUNTRIES ==========
+
+  /countries:
+    get:
+      tags: [Countries]
+      summary: List all countries by name
+      operationId: getCountries
+      responses:
+        '200':
+          description: All countries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CountrySummary'
+
+  /countries/{id}:
+    get:
+      tags: [Countries]
+      summary: Get a country
+      operationId: getCountryById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Country ID
+          schema: { type: integer, minimum: 1 }
+          example: 1
+      responses:
+        '200':
+          description: Country details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountryDetail'
+        '400':
+          description: Invalid parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Country not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /countries/{id}/recipes:
+    get:
+      tags: [Countries]
+      summary: List a country's published recipes
+      operationId: getCountryRecipes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Country ID
+          schema: { type: integer, minimum: 1 }
+          example: 1
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 100000, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: sort
+          in: query
+          description: Ties are always broken by recipe ID.
+          schema: { type: string, enum: [name, totalMinutes, spiceLevel], default: name }
+        - name: direction
+          in: query
+          schema: { type: string, enum: [asc, desc], default: asc }
+      responses:
+        '200':
+          description: A page of recipes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipePage'
+        '400':
+          description: Invalid parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Country not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ========== RECIPES ==========
+
+  /recipes:
+    get:
+      tags: [Recipes]
+      summary: Search published recipes
+      operationId: searchRecipes
+      parameters:
+        - name: search
+          in: query
+          description: Literal text in the recipe name, local name, description, country or cuisine
+          schema: { type: string, maxLength: 100 }
+        - name: countryId
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: cuisine
+          in: query
+          description: Exact cuisine name, ignoring case
+          schema: { type: string, maxLength: 100 }
+          example: Korean
+        - name: difficulty
+          in: query
+          schema: { type: string, enum: [EASY, MEDIUM, HARD] }
+        - name: maxSpiceLevel
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 5 }
+        - name: maxTotalMinutes
+          in: query
+          description: Limit for preparation + cooking + resting time
+          schema: { type: integer, minimum: 0 }
+        - name: excludeTags
+          in: query
+          description: Hides recipes with any of these tags. A preference filter, not an allergy guarantee.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/IngredientTag'
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 100000, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: sort
+          in: query
+          description: Ties are always broken by recipe ID.
+          schema: { type: string, enum: [name, totalMinutes, spiceLevel], default: name }
+        - name: direction
+          in: query
+          schema: { type: string, enum: [asc, desc], default: asc }
+      responses:
+        '200':
+          description: A page of recipes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipePage'
+        '400':
+          description: Invalid parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /recipes/{id}:
+    get:
+      tags: [Recipes]
+      summary: Get a recipe
+      operationId: getRecipeById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Recipe ID
+          schema: { type: integer, minimum: 1 }
+          example: 1
+      responses:
+        '200':
+          description: Recipe details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeDetail'
+        '400':
+          description: Invalid parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Recipe missing or not published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /recipes/{id}/ingredients:
+    get:
+      tags: [Recipes]
+      summary: Get ingredients and matching products
+      operationId: getRecipeIngredients
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Recipe ID
+          schema: { type: integer, minimum: 1 }
+          example: 1
+      responses:
+        '200':
+          description: Ingredients in recipe order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeIngredients'
+        '400':
+          description: Invalid parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Recipe missing or not published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /recipes/{id}/steps:
+    get:
+      tags: [Recipes]
+      summary: Get cooking steps
+      operationId: getRecipeSteps
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Recipe ID
+          schema: { type: integer, minimum: 1 }
+          example: 1
+      responses:
+        '200':
+          description: Steps in order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeSteps'
+        '400':
+          description: Invalid parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Recipe missing or not published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /recipes/{id}/substitutions:
+    get:
+      tags: [Recipes]
+      summary: Verified ingredient substitutions
+      description: The database has no verified substitutions yet, so none are offered.
+      operationId: getRecipeSubstitutions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+          example: 7
+      responses:
+        '200':
+          description: The status and the ingredients without a verified substitution
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Substitutions'
+        '400':
+          description: Invalid ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Recipe missing or not published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ========== SHOP THE RECIPE ==========
+
+  /cart/recipes/{id}:
+    post:
+      tags: [Shopping Cart]
+      summary: Shop the Recipe
+      description: >
+        Adds the packages needed for a recipe to the current user's cart. All
+        products are added, or none. Repeating the request adds the packages
+        again. Stock is checked here but only reduced at checkout.
+      operationId: addRecipeToCart
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Recipe ID
+          schema: { type: integer, minimum: 1 }
+          example: 1
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopRecipeRequest'
+            example:
+              servings: 6
+              excludedIngredientIds: [10]
+      responses:
+        '201':
+          description: Packages added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeCartResponse'
+        '400':
+          description: Invalid request, invalid ingredient selection, or nothing to purchase
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '404':
+          description: Recipe missing or not published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Insufficient stock. Nothing was added.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ========== SMART CART ==========
+
+  /cart/recommendations:
+    get:
+      tags: [Smart Cart]
+      summary: Recommend recipes for the cart
+      description: >
+        Published recipes that use at least one non-staple ingredient in the cart.
+        Ranked by whether everything missing can be bought, match, quantity
+        coverage, fewer missing ingredients, lower additional cost and recipe ID.
+        Each recipe is compared with the cart on its own.
+      operationId: getRecommendations
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: servings
+          in: query
+          description: Defaults to each recipe's own servings
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - name: excludeTags
+          in: query
+          description: Hides recipes with any of these tags. A preference filter, not an allergy guarantee.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/IngredientTag'
+        - name: confirmedIngredientIds
+          in: query
+          description: Ingredients the customer says they have. Used for this request only.
+          style: form
+          explode: false
+          schema: { type: array, maxItems: 100, items: { type: integer, minimum: 1 } }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 20, default: 6 }
+      responses:
+        '200':
+          description: Recommendations. The list may be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendations'
+        '400':
+          description: Invalid parameter or unknown ingredient
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+
+  /cart/recommendations/{recipeId}:
+    get:
+      tags: [Smart Cart]
+      summary: Compare one recipe with the cart
+      description: >
+        Works for any published recipe, even without a match. Use it after changing
+        servings or choices. Includes the cooking stages.
+      operationId: getRecommendation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+          example: 11
+        - name: servings
+          in: query
+          description: Defaults to each recipe's own servings
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - name: confirmedIngredientIds
+          in: query
+          description: Ingredients the customer says they have
+          style: form
+          explode: false
+          schema: { type: array, maxItems: 100, items: { type: integer, minimum: 1 } }
+        - name: includedOptionalIngredientIds
+          in: query
+          description: Optional ingredients to include
+          style: form
+          explode: false
+          schema: { type: array, maxItems: 100, items: { type: integer, minimum: 1 } }
+        - name: includedStapleIngredientIds
+          in: query
+          description: Staples to buy
+          style: form
+          explode: false
+          schema: { type: array, maxItems: 100, items: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: The comparison
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationDetail'
+        '400':
+          description: Invalid ID, servings or ingredient selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '404':
+          description: Recipe missing or not published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /cart/recommendations/{recipeId}/explanation:
+    post:
+      tags: [Smart Cart]
+      summary: Explain a recommendation
+      description: >
+        Optional. Can take up to 30 seconds when AI is enabled. If AI is disabled,
+        busy or fails, the answer uses default sentences and is still 200.
+      operationId: explainRecommendation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+          example: 11
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeSelection'
+      responses:
+        '200':
+          description: The explanation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Explanation'
+        '400':
+          description: Invalid ID, servings or ingredient selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '404':
+          description: Recipe missing or not published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /cart/recipes/{recipeId}/missing:
+    post:
+      tags: [Smart Cart]
+      summary: Add the missing ingredients
+      description: >
+        Adds only what the recipe still needs on top of the cart, as one
+        all-or-nothing operation. Everything is calculated again on the server. If
+        the products, packages, prices or availability differ from the
+        recommendation, the answer is 409 and nothing is added. Repeating the
+        request adds nothing. Stock is only reduced at checkout.
+      operationId: addMissingIngredients
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+          example: 11
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddMissingRequest'
+      responses:
+        '200':
+          description: Nothing was left to add
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddMissingResponse'
+        '201':
+          description: Packages added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddMissingResponse'
+        '400':
+          description: Invalid request or ingredient selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '404':
+          description: Recipe missing or not published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The recommendation has changed. Nothing was added.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ========== AI PERSONAL CHEF ==========
+
+  /chef/discover:
+    post:
+      tags: [AI Personal Chef]
+      summary: Find recipes for a message, or refine the last search
+      description: >
+        Understands cuisines, budgets, times, servings, ingredients, diets,
+        spice, difficulty and the cart with fixed rules. Words that are not a
+        filter are compared with the recipes by keywords and, if available, by
+        meaning. Changes nothing: use the cart operations to buy.
+        To refine, send a new message with the criteria of the last response.
+      operationId: discoverRecipes
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChefRequest'
+      responses:
+        '200':
+          description: Recipes, questions or an honest empty result. See outcome.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChefResponse'
+        '400':
+          description: Invalid, unknown or contradictory fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - must be logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicErrorResponse'
+        '411':
+          description: The Content-Length header is missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: The request is larger than 32 KB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ========== MONITORING ==========
+
+  /actuator/health:
+    get:
+      tags: [Monitoring]
+      summary: Check the API and its database connection
+      description: Returns only the overall status. Results are cached for 2 seconds. During an outage the answer can take about 7 seconds.
+      operationId: getHealth
+      security: []
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: The database cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
