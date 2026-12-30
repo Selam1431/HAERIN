@@ -9,7 +9,8 @@ import java.util.List;
 import org.yearup.repository.CategoryRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 @Service
 public class ProductService
 {
@@ -52,10 +53,17 @@ public class ProductService
         product.setProductId(0);
         return productRepository.save(product);
     }
-
+    @Transactional
     public Product update(int productId, Product product)
     {
-        Product existing = productRepository.findById(productId).orElseThrow();
+        Product existing = productRepository
+                .findAllByIdsForUpdate(List.of(productId))
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Product not found"
+                ));
         validateCategory(product.getCategoryId());
         existing.setName(product.getName());
         existing.setPrice(product.getPrice());
@@ -65,7 +73,7 @@ public class ProductService
         existing.setStock(product.getStock());
         existing.setFeatured(product.isFeatured());
         existing.setImageUrl(product.getImageUrl());
-        return productRepository.save(existing);
+        return existing;
     }
 
     public void delete(int productId)
@@ -86,6 +94,16 @@ public class ProductService
     public List<Product> getByIds(List<Integer> productIds)
     {
         return productRepository.findAllById(productIds);
+    }
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Product> getByIdsForUpdate(List<Integer> productIds)
+    {
+        if (productIds.isEmpty())
+        {
+            return List.of();
+        }
+
+        return productRepository.findAllByIdsForUpdate(productIds);
     }
 
 }
