@@ -734,4 +734,60 @@ class ShoppingCartServiceTest
         when(productService.getByIds(List.of(1)))
                 .thenReturn(List.of(bananas));
     }
+
+    // ==========================================
+    // DELETE: REMOVE ONE PRODUCT
+    // ==========================================
+
+    // Test 32: Return the cart that remains
+    @Test
+    void removeProduct_shouldReturnRemainingCart()
+    {
+        when(shoppingCartRepository.deleteByUserIdAndProductId(3, 1))
+                .thenReturn(1L);
+        when(shoppingCartRepository.findByUserId(3))
+                .thenReturn(List.of(gingerItem));
+        when(productService.getByIds(List.of(11)))
+                .thenReturn(List.of(ginger));
+
+        ShoppingCart cart = shoppingCartService.removeProduct(3, 1);
+
+        assertFalse(cart.contains(1));
+        assertEquals(3, cart.get(11).getQuantity());
+        assertEquals(new BigDecimal("5.97"), cart.getTotal());
+    }
+
+    // Test 33: Lock first, exactly like every other cart change
+    @Test
+    void removeProduct_shouldAcquireUserLockBeforeDeletion()
+    {
+        when(shoppingCartRepository.deleteByUserIdAndProductId(3, 1))
+                .thenReturn(1L);
+        when(shoppingCartRepository.findByUserId(3)).thenReturn(List.of());
+
+        shoppingCartService.removeProduct(3, 1);
+
+        InOrder order = inOrder(userService, shoppingCartRepository);
+        order.verify(userService).lockUserForCartUpdate(3);
+        order.verify(shoppingCartRepository)
+                .deleteByUserIdAndProductId(3, 1);
+        order.verify(shoppingCartRepository).findByUserId(3);
+    }
+
+    // Test 34: Reject a product that is not in this cart
+    @Test
+    void removeProduct_shouldRejectProductNotInCart()
+    {
+        when(shoppingCartRepository.deleteByUserIdAndProductId(3, 9999))
+                .thenReturn(0L);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> shoppingCartService.removeProduct(3, 9999)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals("Product not found in cart", exception.getReason());
+        verify(shoppingCartRepository, never()).deleteByUserId(anyInt());
+    }
 }

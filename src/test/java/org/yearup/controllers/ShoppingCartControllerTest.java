@@ -631,4 +631,82 @@ class ShoppingCartControllerTest
 
         verifyNoInteractions(shoppingCartService);
     }
+
+    // ==========================================
+    // DELETE: REMOVE ONE PRODUCT
+    // ==========================================
+
+    // Test 27: Remove a product and return the updated cart
+    @Test
+    @WithMockUser(username = "testcustomer", roles = "USER")
+    void removeProduct_shouldReturnUpdatedCart() throws Exception
+    {
+        mockCustomer();
+
+        when(shoppingCartService.removeProduct(1, 15))
+                .thenReturn(populatedCart);
+
+        mockMvc.perform(delete("/cart/products/15"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items['1'].quantity").value(2))
+                .andExpect(jsonPath("$.total").value(13.95));
+
+        verify(shoppingCartService).removeProduct(1, 15);
+        verify(shoppingCartService, never()).clearCart(anyInt());
+    }
+
+    // Test 28: Reject a product that is not in the cart
+    @Test
+    @WithMockUser(username = "testcustomer", roles = "USER")
+    void removeProduct_shouldReturnNotFound() throws Exception
+    {
+        mockCustomer();
+
+        when(shoppingCartService.removeProduct(1, 9999))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Product not found in cart"
+                ));
+
+        mockMvc.perform(delete("/cart/products/9999"))
+                .andExpect(status().isNotFound());
+    }
+
+    // Test 29: Reject an ID that is not a number
+    @Test
+    @WithMockUser(username = "testcustomer", roles = "USER")
+    void removeProduct_shouldRejectInvalidId() throws Exception
+    {
+        mockMvc.perform(delete("/cart/products/abc"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(shoppingCartService);
+    }
+
+    // Test 30: Reject an unauthenticated request
+    @Test
+    void removeProduct_shouldRejectUnauthenticatedUser() throws Exception
+    {
+        mockMvc.perform(delete("/cart/products/1"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(userService, shoppingCartService);
+    }
+
+    // Test 31: Never change another customer's cart
+    @Test
+    @WithMockUser(username = "testsecurity", roles = "USER")
+    void removeProduct_shouldIgnoreSuppliedUserId() throws Exception
+    {
+        mockSecondCustomer();
+
+        when(shoppingCartService.removeProduct(2, 1))
+                .thenReturn(new ShoppingCart());
+
+        mockMvc.perform(delete("/cart/products/1").param("userId", "1"))
+                .andExpect(status().isOk());
+
+        verify(shoppingCartService).removeProduct(2, 1);
+        verifyNoMoreInteractions(shoppingCartService);
+    }
 }

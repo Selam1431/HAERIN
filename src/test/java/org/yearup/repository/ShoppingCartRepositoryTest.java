@@ -316,4 +316,43 @@ class ShoppingCartRepositoryTest
 
         assertEquals(1, shoppingCartRepository.count());
     }
+
+    // ==========================================
+    // DELETE: REMOVE ONE PRODUCT
+    // ==========================================
+
+    // Test 13: Remove one product and keep everything else
+    @Test
+    void deleteByUserIdAndProductId_shouldRemoveOnlyThatItem()
+    {
+        assertEquals(1, shoppingCartRepository
+                .deleteByUserIdAndProductId(1, 1));
+
+        flushAndClear();
+
+        assertNull(shoppingCartRepository.findByUserIdAndProductId(1, 1));
+
+        // The customer's other product
+        assertEquals(3, shoppingCartRepository
+                .findByUserIdAndProductId(1, 2).getQuantity());
+
+        // The same product in another customer's cart
+        assertEquals(5, shoppingCartRepository
+                .findByUserIdAndProductId(2, 1).getQuantity());
+    }
+
+    // Test 14: Report that nothing was removed
+    @Test
+    void deleteByUserIdAndProductId_shouldReturnZero_whenNotInThisCart()
+    {
+        // Product 2 is only in customer 1's cart
+        assertEquals(0, shoppingCartRepository
+                .deleteByUserIdAndProductId(2, 2));
+        assertEquals(0, shoppingCartRepository
+                .deleteByUserIdAndProductId(1, 9999));
+
+        flushAndClear();
+
+        assertEquals(3, shoppingCartRepository.count());
+    }
 }
