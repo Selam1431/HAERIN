@@ -10,6 +10,7 @@ import org.yearup.service.ProductService;
 
 import java.math.BigDecimal;
 import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("products")
@@ -47,7 +48,7 @@ public class ProductsController
 
     @PostMapping()
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Product> addProduct(@RequestBody Product product)
+    public ResponseEntity<Product> addProduct(@Valid @RequestBody Product product)
     {
         Product saved = productService.create(product);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
@@ -55,7 +56,7 @@ public class ProductsController
 
     @PutMapping("{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public Product updateProduct(@PathVariable int id, @RequestBody Product product)
+    public Product updateProduct(@PathVariable int id, @Valid @RequestBody Product product)
     {
         if (productService.getById(id) == null)
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
