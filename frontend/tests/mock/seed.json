@@ -1,0 +1,2967 @@
+{
+  "categories": [
+    {
+      "category_id": 1,
+      "name": "Fresh Market",
+      "description": "Meat, vegetables, herbs and fruit for international cooking."
+    },
+    {
+      "category_id": 2,
+      "name": "Dairy, Eggs & Chilled",
+      "description": "Eggs, butter, cheese and chilled specialties such as rice cakes and injera."
+    },
+    {
+      "category_id": 3,
+      "name": "World Pantry",
+      "description": "Grains, noodles, sauces, spices and staples from around the world."
+    }
+  ],
+  "products": [
+    {
+      "product_id": 1,
+      "name": "Organic Bananas",
+      "price": 3.99,
+      "category_id": 1,
+      "description": "Bunch of six ripe organic bananas.",
+      "subcategory": "Fruit",
+      "image_url": "bananas.jpg",
+      "stock": 100,
+      "featured": 1
+    },
+    {
+      "product_id": 2,
+      "name": "Chicken Thighs 1kg",
+      "price": 9.99,
+      "category_id": 1,
+      "description": "Boneless, skinless chicken thighs that stay juicy in stews and stir-fries.",
+      "subcategory": "Meat",
+      "image_url": "chicken-thighs.jpg",
+      "stock": 50,
+      "featured": 1
+    },
+    {
+      "product_id": 3,
+      "name": "Ground Beef 500g",
+      "price": 7.99,
+      "category_id": 1,
+      "description": "Freshly ground beef for bibimbap and tacos.",
+      "subcategory": "Meat",
+      "image_url": "ground-beef.jpg",
+      "stock": 50,
+      "featured": 0
+    },
+    {
+      "product_id": 4,
+      "name": "Ground Pork 500g",
+      "price": 5.99,
+      "category_id": 1,
+      "description": "Freshly ground pork for dumplings and ramen.",
+      "subcategory": "Meat",
+      "image_url": "ground-pork.jpg",
+      "stock": 45,
+      "featured": 0
+    },
+    {
+      "product_id": 5,
+      "name": "Red Onions 1kg",
+      "price": 2.99,
+      "category_id": 1,
+      "description": "Red onions, the slow-cooked base of Ethiopian stews.",
+      "subcategory": "Vegetables",
+      "image_url": "red-onions.jpg",
+      "stock": 80,
+      "featured": 0
+    },
+    {
+      "product_id": 6,
+      "name": "Pancetta 200g",
+      "price": 6.99,
+      "category_id": 1,
+      "description": "Cured Italian pork belly, cut for carbonara.",
+      "subcategory": "Meat",
+      "image_url": "pancetta.jpg",
+      "stock": 30,
+      "featured": 0
+    },
+    {
+      "product_id": 7,
+      "name": "Carrots 500g",
+      "price": 2.79,
+      "category_id": 1,
+      "description": "Sweet, crunchy carrots.",
+      "subcategory": "Vegetables",
+      "image_url": "carrots.jpg",
+      "stock": 90,
+      "featured": 0
+    },
+    {
+      "product_id": 8,
+      "name": "Napa Cabbage 900g",
+      "price": 3.49,
+      "category_id": 1,
+      "description": "Tender napa cabbage for dumpling fillings.",
+      "subcategory": "Vegetables",
+      "image_url": "napa-cabbage.jpg",
+      "stock": 40,
+      "featured": 0
+    },
+    {
+      "product_id": 9,
+      "name": "Fresh Spinach 250g",
+      "price": 2.99,
+      "category_id": 1,
+      "description": "Washed spinach leaves.",
+      "subcategory": "Vegetables",
+      "image_url": "spinach.jpg",
+      "stock": 60,
+      "featured": 0
+    },
+    {
+      "product_id": 10,
+      "name": "Fresh Garlic 150g",
+      "price": 1.79,
+      "category_id": 1,
+      "description": "Three bulbs of aromatic garlic.",
+      "subcategory": "Aromatics",
+      "image_url": "garlic.jpg",
+      "stock": 120,
+      "featured": 1
+    },
+    {
+      "product_id": 11,
+      "name": "Fresh Ginger 150g",
+      "price": 1.99,
+      "category_id": 1,
+      "description": "Fragrant fresh ginger root.",
+      "subcategory": "Aromatics",
+      "image_url": "ginger.jpg",
+      "stock": 90,
+      "featured": 0
+    },
+    {
+      "product_id": 12,
+      "name": "Scallions 120g",
+      "price": 1.49,
+      "category_id": 1,
+      "description": "Bunch of about eight scallions.",
+      "subcategory": "Aromatics",
+      "image_url": "scallions.jpg",
+      "stock": 90,
+      "featured": 0
+    },
+    {
+      "product_id": 13,
+      "name": "Fresh Cilantro 50g",
+      "price": 1.99,
+      "category_id": 1,
+      "description": "Bright, citrusy cilantro.",
+      "subcategory": "Herbs",
+      "image_url": "cilantro.jpg",
+      "stock": 60,
+      "featured": 0
+    },
+    {
+      "product_id": 14,
+      "name": "Fresh Basil 30g",
+      "price": 2.49,
+      "category_id": 1,
+      "description": "Sweet basil leaves for finishing pizza.",
+      "subcategory": "Herbs",
+      "image_url": "basil.jpg",
+      "stock": 45,
+      "featured": 0
+    },
+    {
+      "product_id": 15,
+      "name": "Limes 6ct",
+      "price": 3.99,
+      "category_id": 1,
+      "description": "Six juicy limes.",
+      "subcategory": "Fruit",
+      "image_url": "limes.jpg",
+      "stock": 60,
+      "featured": 0
+    },
+    {
+      "product_id": 16,
+      "name": "Avocados 4ct",
+      "price": 6.99,
+      "category_id": 1,
+      "description": "Four ripe Hass avocados.",
+      "subcategory": "Fruit",
+      "image_url": "avocados.jpg",
+      "stock": 70,
+      "featured": 1
+    },
+    {
+      "product_id": 17,
+      "name": "Large Eggs 12ct",
+      "price": 3.99,
+      "category_id": 2,
+      "description": "One dozen large free-range eggs.",
+      "subcategory": "Eggs",
+      "image_url": "large-eggs.jpg",
+      "stock": 80,
+      "featured": 0
+    },
+    {
+      "product_id": 18,
+      "name": "Unsalted Butter 250g",
+      "price": 4.79,
+      "category_id": 2,
+      "description": "Unsalted butter for cooking and for homemade spiced butter.",
+      "subcategory": "Dairy",
+      "image_url": "butter.jpg",
+      "stock": 70,
+      "featured": 0
+    },
+    {
+      "product_id": 19,
+      "name": "Fresh Mozzarella 250g",
+      "price": 4.49,
+      "category_id": 2,
+      "description": "Soft fresh mozzarella that melts beautifully on pizza.",
+      "subcategory": "Cheese",
+      "image_url": "mozzarella.jpg",
+      "stock": 40,
+      "featured": 1
+    },
+    {
+      "product_id": 20,
+      "name": "Pecorino Romano 200g",
+      "price": 8.99,
+      "category_id": 2,
+      "description": "Sharp, salty sheep's milk cheese from Italy.",
+      "subcategory": "Cheese",
+      "image_url": "pecorino-romano.jpg",
+      "stock": 30,
+      "featured": 1
+    },
+    {
+      "product_id": 21,
+      "name": "Dumpling Wrappers 40ct",
+      "price": 3.99,
+      "category_id": 2,
+      "description": "Forty thin round wheat wrappers.",
+      "subcategory": "Chilled",
+      "image_url": "dumpling-wrappers.jpg",
+      "stock": 50,
+      "featured": 0
+    },
+    {
+      "product_id": 22,
+      "name": "Korean Rice Cakes 500g",
+      "price": 5.49,
+      "category_id": 2,
+      "description": "Chewy cylinder rice cakes (tteok) for tteokbokki.",
+      "subcategory": "Chilled",
+      "image_url": "korean-rice-cakes.jpg",
+      "stock": 45,
+      "featured": 1
+    },
+    {
+      "product_id": 23,
+      "name": "Injera 5ct",
+      "price": 6.99,
+      "category_id": 2,
+      "description": "Five soft, tangy Ethiopian flatbreads. Contains wheat.",
+      "subcategory": "Chilled",
+      "image_url": "injera.jpg",
+      "stock": 35,
+      "featured": 1
+    },
+    {
+      "product_id": 24,
+      "name": "Jasmine Rice 2.25kg",
+      "price": 6.99,
+      "category_id": 3,
+      "description": "Fragrant long-grain jasmine rice.",
+      "subcategory": "Grains & Noodles",
+      "image_url": "jasmine-rice.jpg",
+      "stock": 60,
+      "featured": 1
+    },
+    {
+      "product_id": 25,
+      "name": "Ramen Noodles 400g",
+      "price": 3.99,
+      "category_id": 3,
+      "description": "Springy wheat noodles, four portions.",
+      "subcategory": "Grains & Noodles",
+      "image_url": "ramen-noodles.jpg",
+      "stock": 100,
+      "featured": 1
+    },
+    {
+      "product_id": 26,
+      "name": "Spaghetti 500g",
+      "price": 2.49,
+      "category_id": 3,
+      "description": "Italian durum wheat spaghetti.",
+      "subcategory": "Grains & Noodles",
+      "image_url": "spaghetti.jpg",
+      "stock": 80,
+      "featured": 0
+    },
+    {
+      "product_id": 27,
+      "name": "00 Flour 1kg",
+      "price": 4.99,
+      "category_id": 3,
+      "description": "Finely milled Italian flour for pizza dough.",
+      "subcategory": "Baking",
+      "image_url": "00-flour.jpg",
+      "stock": 50,
+      "featured": 0
+    },
+    {
+      "product_id": 28,
+      "name": "Corn Tortillas 12ct",
+      "price": 3.49,
+      "category_id": 3,
+      "description": "Twelve soft corn tortillas.",
+      "subcategory": "Bread",
+      "image_url": "corn-tortillas.jpg",
+      "stock": 70,
+      "featured": 0
+    },
+    {
+      "product_id": 29,
+      "name": "Soy Sauce 500ml",
+      "price": 4.49,
+      "category_id": 3,
+      "description": "Naturally brewed soy sauce.",
+      "subcategory": "Sauces",
+      "image_url": "soy-sauce.jpg",
+      "stock": 90,
+      "featured": 1
+    },
+    {
+      "product_id": 30,
+      "name": "Toasted Sesame Oil 250ml",
+      "price": 6.99,
+      "category_id": 3,
+      "description": "Nutty toasted sesame oil.",
+      "subcategory": "Oils & Vinegars",
+      "image_url": "sesame-oil.jpg",
+      "stock": 50,
+      "featured": 0
+    },
+    {
+      "product_id": 31,
+      "name": "Gochujang 500g",
+      "price": 6.99,
+      "category_id": 3,
+      "description": "Fermented Korean chili paste: sweet, savory and spicy.",
+      "subcategory": "Sauces",
+      "image_url": "gochujang.jpg",
+      "stock": 55,
+      "featured": 1
+    },
+    {
+      "product_id": 32,
+      "name": "Rice Vinegar 350ml",
+      "price": 3.99,
+      "category_id": 3,
+      "description": "Mild, lightly sweet rice vinegar.",
+      "subcategory": "Oils & Vinegars",
+      "image_url": "rice-vinegar.jpg",
+      "stock": 55,
+      "featured": 0
+    },
+    {
+      "product_id": 33,
+      "name": "Mirin 300ml",
+      "price": 5.49,
+      "category_id": 3,
+      "description": "Sweet Japanese rice wine for glazes and broths.",
+      "subcategory": "Sauces",
+      "image_url": "mirin.jpg",
+      "stock": 45,
+      "featured": 0
+    },
+    {
+      "product_id": 34,
+      "name": "Extra Virgin Olive Oil 500ml",
+      "price": 12.99,
+      "category_id": 3,
+      "description": "Cold-pressed extra virgin olive oil.",
+      "subcategory": "Oils & Vinegars",
+      "image_url": "olive-oil.jpg",
+      "stock": 40,
+      "featured": 1
+    },
+    {
+      "product_id": 35,
+      "name": "Dried Red Chiles 100g",
+      "price": 3.99,
+      "category_id": 3,
+      "description": "Whole dried chiles for Sichuan-style cooking.",
+      "subcategory": "Spices",
+      "image_url": "dried-red-chiles.jpg",
+      "stock": 60,
+      "featured": 0
+    },
+    {
+      "product_id": 36,
+      "name": "Berbere Spice 100g",
+      "price": 7.49,
+      "category_id": 3,
+      "description": "Warm Ethiopian blend of chile, fenugreek and spices.",
+      "subcategory": "Spices",
+      "image_url": "berbere.jpg",
+      "stock": 50,
+      "featured": 1
+    },
+    {
+      "product_id": 37,
+      "name": "Taco Spice Blend 60g",
+      "price": 2.99,
+      "category_id": 3,
+      "description": "Chile, cumin, oregano and salt.",
+      "subcategory": "Spices",
+      "image_url": "taco-spice-blend.jpg",
+      "stock": 65,
+      "featured": 0
+    },
+    {
+      "product_id": 38,
+      "name": "Roasted Peanuts 300g",
+      "price": 3.99,
+      "category_id": 3,
+      "description": "Unsalted roasted peanuts.",
+      "subcategory": "Nuts",
+      "image_url": "roasted-peanuts.jpg",
+      "stock": 60,
+      "featured": 0
+    },
+    {
+      "product_id": 39,
+      "name": "Red Lentils 900g",
+      "price": 4.49,
+      "category_id": 3,
+      "description": "Quick-cooking split red lentils.",
+      "subcategory": "Beans & Lentils",
+      "image_url": "red-lentils.jpg",
+      "stock": 70,
+      "featured": 0
+    },
+    {
+      "product_id": 40,
+      "name": "Black Beans 400g Can",
+      "price": 1.99,
+      "category_id": 3,
+      "description": "Ready-to-use black beans. 400 g can, about 240 g drained.",
+      "subcategory": "Beans & Lentils",
+      "image_url": "black-beans.jpg",
+      "stock": 100,
+      "featured": 0
+    },
+    {
+      "product_id": 41,
+      "name": "Crushed Tomatoes 400g",
+      "price": 2.79,
+      "category_id": 3,
+      "description": "Crushed tomatoes for sauces. 400 g can.",
+      "subcategory": "Canned",
+      "image_url": "crushed-tomatoes.jpg",
+      "stock": 90,
+      "featured": 0
+    },
+    {
+      "product_id": 42,
+      "name": "Chicken Broth 950ml",
+      "price": 3.49,
+      "category_id": 3,
+      "description": "Low-sodium chicken broth.",
+      "subcategory": "Canned",
+      "image_url": "chicken-broth.jpg",
+      "stock": 80,
+      "featured": 0
+    },
+    {
+      "product_id": 43,
+      "name": "Cornstarch 450g",
+      "price": 2.49,
+      "category_id": 3,
+      "description": "Fine cornstarch for glossy sauces and crisp coatings.",
+      "subcategory": "Baking",
+      "image_url": "cornstarch.jpg",
+      "stock": 75,
+      "featured": 0
+    },
+    {
+      "product_id": 44,
+      "name": "Instant Yeast 21g",
+      "price": 2.49,
+      "category_id": 3,
+      "description": "Three 7 g sachets of instant yeast.",
+      "subcategory": "Baking",
+      "image_url": "instant-yeast.jpg",
+      "stock": 60,
+      "featured": 0
+    },
+    {
+      "product_id": 45,
+      "name": "Reserve Saffron 5g",
+      "price": 84.99,
+      "category_id": 3,
+      "description": "Hand-harvested premium saffron threads.",
+      "subcategory": "Spices",
+      "image_url": "saffron.jpg",
+      "stock": 15,
+      "featured": 1
+    }
+  ],
+  "ingredients": [
+    {
+      "ingredient_id": 1,
+      "name": "Banana",
+      "base_unit": "EACH",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 2,
+      "name": "Chicken thigh",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 3,
+      "name": "Ground beef",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 4,
+      "name": "Ground pork",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 5,
+      "name": "Red onion",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 6,
+      "name": "Pancetta",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 7,
+      "name": "Carrot",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 8,
+      "name": "Napa cabbage",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 9,
+      "name": "Spinach",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 10,
+      "name": "Garlic",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 11,
+      "name": "Ginger",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 12,
+      "name": "Scallion",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 13,
+      "name": "Cilantro",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 14,
+      "name": "Basil",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 15,
+      "name": "Lime",
+      "base_unit": "EACH",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 16,
+      "name": "Avocado",
+      "base_unit": "EACH",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 17,
+      "name": "Egg",
+      "base_unit": "EACH",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 18,
+      "name": "Butter",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 19,
+      "name": "Mozzarella",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 20,
+      "name": "Pecorino Romano",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 21,
+      "name": "Dumpling wrapper",
+      "base_unit": "EACH",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 22,
+      "name": "Korean rice cake",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 23,
+      "name": "Injera",
+      "base_unit": "EACH",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 24,
+      "name": "Jasmine rice",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 25,
+      "name": "Ramen noodle",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 26,
+      "name": "Spaghetti",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 27,
+      "name": "00 flour",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 28,
+      "name": "Corn tortilla",
+      "base_unit": "EACH",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 29,
+      "name": "Soy sauce",
+      "base_unit": "ML",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 30,
+      "name": "Toasted sesame oil",
+      "base_unit": "ML",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 31,
+      "name": "Gochujang",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 32,
+      "name": "Rice vinegar",
+      "base_unit": "ML",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 33,
+      "name": "Mirin",
+      "base_unit": "ML",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 34,
+      "name": "Olive oil",
+      "base_unit": "ML",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 35,
+      "name": "Dried red chile",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 36,
+      "name": "Berbere",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 37,
+      "name": "Taco spice blend",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 38,
+      "name": "Roasted peanut",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 39,
+      "name": "Red lentil",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 40,
+      "name": "Black bean",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 41,
+      "name": "Crushed tomato",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 42,
+      "name": "Chicken broth",
+      "base_unit": "ML",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 43,
+      "name": "Cornstarch",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 44,
+      "name": "Instant yeast",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 45,
+      "name": "Saffron",
+      "base_unit": "G",
+      "is_staple": 0
+    },
+    {
+      "ingredient_id": 46,
+      "name": "Water",
+      "base_unit": "ML",
+      "is_staple": 1
+    },
+    {
+      "ingredient_id": 47,
+      "name": "Salt",
+      "base_unit": "G",
+      "is_staple": 1
+    },
+    {
+      "ingredient_id": 48,
+      "name": "Black pepper",
+      "base_unit": "G",
+      "is_staple": 1
+    },
+    {
+      "ingredient_id": 49,
+      "name": "Sugar",
+      "base_unit": "G",
+      "is_staple": 1
+    },
+    {
+      "ingredient_id": 50,
+      "name": "Neutral oil",
+      "base_unit": "ML",
+      "is_staple": 1
+    }
+  ],
+  "ingredient_tags": [
+    {
+      "ingredient_id": 2,
+      "tag": "MEAT"
+    },
+    {
+      "ingredient_id": 2,
+      "tag": "POULTRY"
+    },
+    {
+      "ingredient_id": 3,
+      "tag": "MEAT"
+    },
+    {
+      "ingredient_id": 3,
+      "tag": "BEEF"
+    },
+    {
+      "ingredient_id": 4,
+      "tag": "MEAT"
+    },
+    {
+      "ingredient_id": 4,
+      "tag": "PORK"
+    },
+    {
+      "ingredient_id": 6,
+      "tag": "MEAT"
+    },
+    {
+      "ingredient_id": 6,
+      "tag": "PORK"
+    },
+    {
+      "ingredient_id": 17,
+      "tag": "EGG"
+    },
+    {
+      "ingredient_id": 18,
+      "tag": "DAIRY"
+    },
+    {
+      "ingredient_id": 19,
+      "tag": "DAIRY"
+    },
+    {
+      "ingredient_id": 20,
+      "tag": "DAIRY"
+    },
+    {
+      "ingredient_id": 20,
+      "tag": "ANIMAL_RENNET"
+    },
+    {
+      "ingredient_id": 21,
+      "tag": "GLUTEN"
+    },
+    {
+      "ingredient_id": 23,
+      "tag": "GLUTEN"
+    },
+    {
+      "ingredient_id": 25,
+      "tag": "GLUTEN"
+    },
+    {
+      "ingredient_id": 26,
+      "tag": "GLUTEN"
+    },
+    {
+      "ingredient_id": 27,
+      "tag": "GLUTEN"
+    },
+    {
+      "ingredient_id": 29,
+      "tag": "SOY"
+    },
+    {
+      "ingredient_id": 29,
+      "tag": "GLUTEN"
+    },
+    {
+      "ingredient_id": 30,
+      "tag": "SESAME"
+    },
+    {
+      "ingredient_id": 31,
+      "tag": "SOY"
+    },
+    {
+      "ingredient_id": 31,
+      "tag": "GLUTEN"
+    },
+    {
+      "ingredient_id": 33,
+      "tag": "ALCOHOL"
+    },
+    {
+      "ingredient_id": 38,
+      "tag": "PEANUT"
+    },
+    {
+      "ingredient_id": 42,
+      "tag": "MEAT"
+    },
+    {
+      "ingredient_id": 42,
+      "tag": "POULTRY"
+    }
+  ],
+  "product_packages": [
+    {
+      "product_id": 1,
+      "ingredient_id": 1,
+      "package_quantity": 6.0
+    },
+    {
+      "product_id": 2,
+      "ingredient_id": 2,
+      "package_quantity": 1000.0
+    },
+    {
+      "product_id": 3,
+      "ingredient_id": 3,
+      "package_quantity": 500.0
+    },
+    {
+      "product_id": 4,
+      "ingredient_id": 4,
+      "package_quantity": 500.0
+    },
+    {
+      "product_id": 5,
+      "ingredient_id": 5,
+      "package_quantity": 1000.0
+    },
+    {
+      "product_id": 6,
+      "ingredient_id": 6,
+      "package_quantity": 200.0
+    },
+    {
+      "product_id": 7,
+      "ingredient_id": 7,
+      "package_quantity": 500.0
+    },
+    {
+      "product_id": 8,
+      "ingredient_id": 8,
+      "package_quantity": 900.0
+    },
+    {
+      "product_id": 9,
+      "ingredient_id": 9,
+      "package_quantity": 250.0
+    },
+    {
+      "product_id": 10,
+      "ingredient_id": 10,
+      "package_quantity": 150.0
+    },
+    {
+      "product_id": 11,
+      "ingredient_id": 11,
+      "package_quantity": 150.0
+    },
+    {
+      "product_id": 12,
+      "ingredient_id": 12,
+      "package_quantity": 120.0
+    },
+    {
+      "product_id": 13,
+      "ingredient_id": 13,
+      "package_quantity": 50.0
+    },
+    {
+      "product_id": 14,
+      "ingredient_id": 14,
+      "package_quantity": 30.0
+    },
+    {
+      "product_id": 15,
+      "ingredient_id": 15,
+      "package_quantity": 6.0
+    },
+    {
+      "product_id": 16,
+      "ingredient_id": 16,
+      "package_quantity": 4.0
+    },
+    {
+      "product_id": 17,
+      "ingredient_id": 17,
+      "package_quantity": 12.0
+    },
+    {
+      "product_id": 18,
+      "ingredient_id": 18,
+      "package_quantity": 250.0
+    },
+    {
+      "product_id": 19,
+      "ingredient_id": 19,
+      "package_quantity": 250.0
+    },
+    {
+      "product_id": 20,
+      "ingredient_id": 20,
+      "package_quantity": 200.0
+    },
+    {
+      "product_id": 21,
+      "ingredient_id": 21,
+      "package_quantity": 40.0
+    },
+    {
+      "product_id": 22,
+      "ingredient_id": 22,
+      "package_quantity": 500.0
+    },
+    {
+      "product_id": 23,
+      "ingredient_id": 23,
+      "package_quantity": 5.0
+    },
+    {
+      "product_id": 24,
+      "ingredient_id": 24,
+      "package_quantity": 2250.0
+    },
+    {
+      "product_id": 25,
+      "ingredient_id": 25,
+      "package_quantity": 400.0
+    },
+    {
+      "product_id": 26,
+      "ingredient_id": 26,
+      "package_quantity": 500.0
+    },
+    {
+      "product_id": 27,
+      "ingredient_id": 27,
+      "package_quantity": 1000.0
+    },
+    {
+      "product_id": 28,
+      "ingredient_id": 28,
+      "package_quantity": 12.0
+    },
+    {
+      "product_id": 29,
+      "ingredient_id": 29,
+      "package_quantity": 500.0
+    },
+    {
+      "product_id": 30,
+      "ingredient_id": 30,
+      "package_quantity": 250.0
+    },
+    {
+      "product_id": 31,
+      "ingredient_id": 31,
+      "package_quantity": 500.0
+    },
+    {
+      "product_id": 32,
+      "ingredient_id": 32,
+      "package_quantity": 350.0
+    },
+    {
+      "product_id": 33,
+      "ingredient_id": 33,
+      "package_quantity": 300.0
+    },
+    {
+      "product_id": 34,
+      "ingredient_id": 34,
+      "package_quantity": 500.0
+    },
+    {
+      "product_id": 35,
+      "ingredient_id": 35,
+      "package_quantity": 100.0
+    },
+    {
+      "product_id": 36,
+      "ingredient_id": 36,
+      "package_quantity": 100.0
+    },
+    {
+      "product_id": 37,
+      "ingredient_id": 37,
+      "package_quantity": 60.0
+    },
+    {
+      "product_id": 38,
+      "ingredient_id": 38,
+      "package_quantity": 300.0
+    },
+    {
+      "product_id": 39,
+      "ingredient_id": 39,
+      "package_quantity": 900.0
+    },
+    {
+      "product_id": 40,
+      "ingredient_id": 40,
+      "package_quantity": 240.0
+    },
+    {
+      "product_id": 41,
+      "ingredient_id": 41,
+      "package_quantity": 400.0
+    },
+    {
+      "product_id": 42,
+      "ingredient_id": 42,
+      "package_quantity": 950.0
+    },
+    {
+      "product_id": 43,
+      "ingredient_id": 43,
+      "package_quantity": 450.0
+    },
+    {
+      "product_id": 44,
+      "ingredient_id": 44,
+      "package_quantity": 21.0
+    },
+    {
+      "product_id": 45,
+      "ingredient_id": 45,
+      "package_quantity": 5.0
+    }
+  ],
+  "countries": [
+    {
+      "country_id": 1,
+      "iso_code": "KR",
+      "name": "South Korea",
+      "cuisine_name": "Korean",
+      "latitude": 36.5,
+      "longitude": 127.8,
+      "headline": "Fire, ferment and balance",
+      "description": "Bold fermented sauces, bright vegetables and rice shared around the table."
+    },
+    {
+      "country_id": 2,
+      "iso_code": "CN",
+      "name": "China",
+      "cuisine_name": "Chinese",
+      "latitude": 35.0,
+      "longitude": 103.0,
+      "headline": "A thousand kitchens, one wok",
+      "description": "A vast family of regional cuisines, from Sichuan heat to northern dumplings."
+    },
+    {
+      "country_id": 3,
+      "iso_code": "ET",
+      "name": "Ethiopia",
+      "cuisine_name": "Ethiopian",
+      "latitude": 9.1,
+      "longitude": 40.5,
+      "headline": "Slow stews, shared by hand",
+      "description": "Deeply spiced stews served on injera and eaten together from one platter."
+    },
+    {
+      "country_id": 4,
+      "iso_code": "JP",
+      "name": "Japan",
+      "cuisine_name": "Japanese",
+      "latitude": 36.2,
+      "longitude": 138.3,
+      "headline": "Precision and quiet depth",
+      "description": "Clear broths, glossy glazes and careful technique."
+    },
+    {
+      "country_id": 5,
+      "iso_code": "IT",
+      "name": "Italy",
+      "cuisine_name": "Italian",
+      "latitude": 42.8,
+      "longitude": 12.6,
+      "headline": "Few ingredients, nothing to hide",
+      "description": "Regional cooking that depends on excellent ingredients and restraint."
+    },
+    {
+      "country_id": 6,
+      "iso_code": "MX",
+      "name": "Mexico",
+      "cuisine_name": "Mexican",
+      "latitude": 23.6,
+      "longitude": -102.5,
+      "headline": "Corn, chile and lime",
+      "description": "Layered chiles, fresh corn tortillas and bright citrus."
+    }
+  ],
+  "recipes": [
+    {
+      "recipe_id": 1,
+      "country_id": 1,
+      "slug": "bibimbap",
+      "name": "Bibimbap",
+      "local_name": "비빔밥",
+      "description": "Warm rice topped with seasoned beef, vegetables, a fried egg and spicy gochujang.",
+      "story": "The name means mixed rice. Everything is arranged beautifully, then stirred together just before eating.",
+      "servings": 4,
+      "prep_minutes": 20,
+      "cook_minutes": 30,
+      "rest_minutes": 0,
+      "difficulty": "MEDIUM",
+      "spice_level": 2,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 2,
+      "country_id": 1,
+      "slug": "tteokbokki",
+      "name": "Tteokbokki",
+      "local_name": "떡볶이",
+      "description": "Chewy rice cakes simmered in a glossy, sweet and spicy gochujang sauce.",
+      "story": "A much-loved Korean street food. This version uses water in place of the traditional anchovy stock.",
+      "servings": 3,
+      "prep_minutes": 10,
+      "cook_minutes": 20,
+      "rest_minutes": 0,
+      "difficulty": "EASY",
+      "spice_level": 3,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 3,
+      "country_id": 2,
+      "slug": "kung-pao-chicken",
+      "name": "Kung Pao Chicken",
+      "local_name": "宫保鸡丁",
+      "description": "Tender chicken, toasted chiles and crunchy peanuts in a sweet, sour and savory sauce.",
+      "story": "A Sichuan classic. Traditional versions also use Sichuan peppercorns for their numbing tingle.",
+      "servings": 4,
+      "prep_minutes": 20,
+      "cook_minutes": 15,
+      "rest_minutes": 0,
+      "difficulty": "MEDIUM",
+      "spice_level": 3,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 4,
+      "country_id": 2,
+      "slug": "pork-dumplings",
+      "name": "Pork Dumplings",
+      "local_name": "猪肉饺子",
+      "description": "Crisp-bottomed dumplings filled with juicy pork, cabbage and ginger.",
+      "story": "Families often fold dumplings together, especially around the Lunar New Year in northern China.",
+      "servings": 4,
+      "prep_minutes": 45,
+      "cook_minutes": 25,
+      "rest_minutes": 0,
+      "difficulty": "MEDIUM",
+      "spice_level": 0,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 5,
+      "country_id": 3,
+      "slug": "doro-wat",
+      "name": "Doro Wat",
+      "local_name": "ዶሮ ወጥ",
+      "description": "Rich chicken stew with berbere, slow-cooked onions and boiled eggs, served on injera.",
+      "story": "A celebration dish built on patiently cooked onions. It is traditionally made with bone-in chicken and niter kibbeh, a spiced clarified butter.",
+      "servings": 4,
+      "prep_minutes": 30,
+      "cook_minutes": 95,
+      "rest_minutes": 0,
+      "difficulty": "HARD",
+      "spice_level": 4,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 6,
+      "country_id": 3,
+      "slug": "misir-wat",
+      "name": "Misir Wat",
+      "local_name": "ምስር ወጥ",
+      "description": "Silky red lentils simmered with onions, garlic and warm berbere spice.",
+      "story": "A staple of Ethiopian fasting days, when many people avoid animal products.",
+      "servings": 4,
+      "prep_minutes": 10,
+      "cook_minutes": 45,
+      "rest_minutes": 0,
+      "difficulty": "EASY",
+      "spice_level": 3,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 7,
+      "country_id": 4,
+      "slug": "shoyu-ramen",
+      "name": "Shoyu Ramen",
+      "local_name": "醤油ラーメン",
+      "description": "Springy noodles in a savory soy broth with ground pork and a soft egg.",
+      "story": "Shoyu means soy sauce, one of the classic ramen seasonings. This is a quick home-style version.",
+      "servings": 4,
+      "prep_minutes": 15,
+      "cook_minutes": 25,
+      "rest_minutes": 0,
+      "difficulty": "MEDIUM",
+      "spice_level": 0,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 8,
+      "country_id": 4,
+      "slug": "chicken-teriyaki",
+      "name": "Chicken Teriyaki",
+      "local_name": "鶏の照り焼き",
+      "description": "Pan-seared chicken in a shiny sweet soy glaze over steamed rice.",
+      "story": "Teri refers to shine and yaki to grilling or searing: the glaze should gleam.",
+      "servings": 4,
+      "prep_minutes": 10,
+      "cook_minutes": 25,
+      "rest_minutes": 0,
+      "difficulty": "EASY",
+      "spice_level": 0,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 9,
+      "country_id": 5,
+      "slug": "carbonara",
+      "name": "Spaghetti alla Carbonara",
+      "local_name": null,
+      "description": "Spaghetti in a silky sauce of eggs, Pecorino Romano, crisp pork and black pepper.",
+      "story": "A Roman favorite made without cream. Guanciale is the traditional cut; pancetta is a widely used stand-in.",
+      "servings": 4,
+      "prep_minutes": 10,
+      "cook_minutes": 25,
+      "rest_minutes": 0,
+      "difficulty": "MEDIUM",
+      "spice_level": 0,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 10,
+      "country_id": 5,
+      "slug": "margherita-pizza",
+      "name": "Margherita Pizza",
+      "local_name": "Pizza Margherita",
+      "description": "A blistered crust with tomato, fresh mozzarella and basil.",
+      "story": "Naples' most famous pizza, in the red, white and green of the Italian flag.",
+      "servings": 4,
+      "prep_minutes": 20,
+      "cook_minutes": 25,
+      "rest_minutes": 90,
+      "difficulty": "MEDIUM",
+      "spice_level": 0,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 11,
+      "country_id": 6,
+      "slug": "beef-tacos",
+      "name": "Beef Tacos",
+      "local_name": "Tacos de carne molida",
+      "description": "Warm corn tortillas filled with spiced beef, avocado, cilantro and lime.",
+      "story": "A quick home-style taco. Ground beef keeps it fast enough for a weeknight.",
+      "servings": 4,
+      "prep_minutes": 10,
+      "cook_minutes": 15,
+      "rest_minutes": 0,
+      "difficulty": "EASY",
+      "spice_level": 2,
+      "is_published": 1
+    },
+    {
+      "recipe_id": 12,
+      "country_id": 6,
+      "slug": "chicken-burrito-bowl",
+      "name": "Chicken Burrito Bowl",
+      "local_name": null,
+      "description": "Spiced chicken over cilantro-lime rice with black beans and avocado.",
+      "story": "A modern Mexican-American bowl inspired by burrito fillings.",
+      "servings": 4,
+      "prep_minutes": 15,
+      "cook_minutes": 20,
+      "rest_minutes": 0,
+      "difficulty": "EASY",
+      "spice_level": 2,
+      "is_published": 1
+    }
+  ],
+  "recipe_ingredients": [
+    {
+      "recipe_id": 1,
+      "ingredient_id": 24,
+      "display_quantity": 300.0,
+      "display_unit": "g",
+      "required_quantity": 300.0,
+      "preparation": "rinsed",
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 46,
+      "display_quantity": 450.0,
+      "display_unit": "ml",
+      "required_quantity": 450.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 3,
+      "display_quantity": 300.0,
+      "display_unit": "g",
+      "required_quantity": 300.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 9,
+      "display_quantity": 250.0,
+      "display_unit": "g",
+      "required_quantity": 250.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 7,
+      "display_quantity": 150.0,
+      "display_unit": "g",
+      "required_quantity": 150.0,
+      "preparation": "cut into matchsticks",
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 17,
+      "display_quantity": 4.0,
+      "display_unit": "whole",
+      "required_quantity": 4.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 31,
+      "display_quantity": 4.0,
+      "display_unit": "tbsp",
+      "required_quantity": 72.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 29,
+      "display_quantity": 2.0,
+      "display_unit": "tbsp",
+      "required_quantity": 30.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 30,
+      "display_quantity": 2.0,
+      "display_unit": "tbsp",
+      "required_quantity": 30.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 9
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 10,
+      "display_quantity": 3.0,
+      "display_unit": "cloves",
+      "required_quantity": 15.0,
+      "preparation": "minced",
+      "is_optional": 0,
+      "sort_order": 10
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 49,
+      "display_quantity": 1.0,
+      "display_unit": "tbsp",
+      "required_quantity": 12.5,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 11
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 50,
+      "display_quantity": 2.0,
+      "display_unit": "tbsp",
+      "required_quantity": 30.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 12
+    },
+    {
+      "recipe_id": 1,
+      "ingredient_id": 47,
+      "display_quantity": 0.5,
+      "display_unit": "tsp",
+      "required_quantity": 3.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 13
+    },
+    {
+      "recipe_id": 2,
+      "ingredient_id": 22,
+      "display_quantity": 500.0,
+      "display_unit": "g",
+      "required_quantity": 500.0,
+      "preparation": "separated",
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 2,
+      "ingredient_id": 46,
+      "display_quantity": 600.0,
+      "display_unit": "ml",
+      "required_quantity": 600.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 2,
+      "ingredient_id": 31,
+      "display_quantity": 3.0,
+      "display_unit": "tbsp",
+      "required_quantity": 54.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 2,
+      "ingredient_id": 29,
+      "display_quantity": 1.0,
+      "display_unit": "tbsp",
+      "required_quantity": 15.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 2,
+      "ingredient_id": 49,
+      "display_quantity": 1.5,
+      "display_unit": "tbsp",
+      "required_quantity": 18.75,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 2,
+      "ingredient_id": 10,
+      "display_quantity": 2.0,
+      "display_unit": "cloves",
+      "required_quantity": 10.0,
+      "preparation": "minced",
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 2,
+      "ingredient_id": 12,
+      "display_quantity": 3.0,
+      "display_unit": "stalks",
+      "required_quantity": 45.0,
+      "preparation": "cut into 5 cm lengths",
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 2,
+      "ingredient_id": 17,
+      "display_quantity": 3.0,
+      "display_unit": "whole",
+      "required_quantity": 3.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 2,
+      "display_quantity": 600.0,
+      "display_unit": "g",
+      "required_quantity": 600.0,
+      "preparation": "diced",
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 38,
+      "display_quantity": 80.0,
+      "display_unit": "g",
+      "required_quantity": 80.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 35,
+      "display_quantity": 10.0,
+      "display_unit": "g",
+      "required_quantity": 10.0,
+      "preparation": "halved, seeds shaken out",
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 12,
+      "display_quantity": 4.0,
+      "display_unit": "stalks",
+      "required_quantity": 60.0,
+      "preparation": "sliced",
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 10,
+      "display_quantity": 3.0,
+      "display_unit": "cloves",
+      "required_quantity": 15.0,
+      "preparation": "sliced",
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 11,
+      "display_quantity": 10.0,
+      "display_unit": "g",
+      "required_quantity": 10.0,
+      "preparation": "minced",
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 29,
+      "display_quantity": 3.0,
+      "display_unit": "tbsp",
+      "required_quantity": 45.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 32,
+      "display_quantity": 2.0,
+      "display_unit": "tbsp",
+      "required_quantity": 30.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 43,
+      "display_quantity": 1.5,
+      "display_unit": "tbsp",
+      "required_quantity": 12.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 9
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 49,
+      "display_quantity": 1.0,
+      "display_unit": "tbsp",
+      "required_quantity": 12.5,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 10
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 46,
+      "display_quantity": 3.0,
+      "display_unit": "tbsp",
+      "required_quantity": 45.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 11
+    },
+    {
+      "recipe_id": 3,
+      "ingredient_id": 50,
+      "display_quantity": 2.0,
+      "display_unit": "tbsp",
+      "required_quantity": 30.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 12
+    },
+    {
+      "recipe_id": 4,
+      "ingredient_id": 21,
+      "display_quantity": 40.0,
+      "display_unit": "whole",
+      "required_quantity": 40.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 4,
+      "ingredient_id": 4,
+      "display_quantity": 350.0,
+      "display_unit": "g",
+      "required_quantity": 350.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 4,
+      "ingredient_id": 8,
+      "display_quantity": 250.0,
+      "display_unit": "g",
+      "required_quantity": 250.0,
+      "preparation": "finely chopped",
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 4,
+      "ingredient_id": 12,
+      "display_quantity": 3.0,
+      "display_unit": "stalks",
+      "required_quantity": 45.0,
+      "preparation": "finely chopped",
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 4,
+      "ingredient_id": 11,
+      "display_quantity": 15.0,
+      "display_unit": "g",
+      "required_quantity": 15.0,
+      "preparation": "grated",
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 4,
+      "ingredient_id": 29,
+      "display_quantity": 4.0,
+      "display_unit": "tbsp",
+      "required_quantity": 60.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 4,
+      "ingredient_id": 30,
+      "display_quantity": 1.0,
+      "display_unit": "tbsp",
+      "required_quantity": 15.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 4,
+      "ingredient_id": 47,
+      "display_quantity": 1.0,
+      "display_unit": "tsp",
+      "required_quantity": 6.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 4,
+      "ingredient_id": 50,
+      "display_quantity": 2.0,
+      "display_unit": "tbsp",
+      "required_quantity": 30.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 9
+    },
+    {
+      "recipe_id": 4,
+      "ingredient_id": 46,
+      "display_quantity": 120.0,
+      "display_unit": "ml",
+      "required_quantity": 120.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 10
+    },
+    {
+      "recipe_id": 5,
+      "ingredient_id": 2,
+      "display_quantity": 800.0,
+      "display_unit": "g",
+      "required_quantity": 800.0,
+      "preparation": "in large pieces",
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 5,
+      "ingredient_id": 5,
+      "display_quantity": 800.0,
+      "display_unit": "g",
+      "required_quantity": 800.0,
+      "preparation": "very finely chopped",
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 5,
+      "ingredient_id": 36,
+      "display_quantity": 5.0,
+      "display_unit": "tbsp",
+      "required_quantity": 35.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 5,
+      "ingredient_id": 18,
+      "display_quantity": 4.0,
+      "display_unit": "tbsp",
+      "required_quantity": 56.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 5,
+      "ingredient_id": 10,
+      "display_quantity": 5.0,
+      "display_unit": "cloves",
+      "required_quantity": 25.0,
+      "preparation": "minced",
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 5,
+      "ingredient_id": 11,
+      "display_quantity": 15.0,
+      "display_unit": "g",
+      "required_quantity": 15.0,
+      "preparation": "minced",
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 5,
+      "ingredient_id": 17,
+      "display_quantity": 4.0,
+      "display_unit": "whole",
+      "required_quantity": 4.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 5,
+      "ingredient_id": 23,
+      "display_quantity": 4.0,
+      "display_unit": "whole",
+      "required_quantity": 4.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 5,
+      "ingredient_id": 46,
+      "display_quantity": 350.0,
+      "display_unit": "ml",
+      "required_quantity": 350.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 9
+    },
+    {
+      "recipe_id": 5,
+      "ingredient_id": 47,
+      "display_quantity": 1.0,
+      "display_unit": "tsp",
+      "required_quantity": 6.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 10
+    },
+    {
+      "recipe_id": 6,
+      "ingredient_id": 39,
+      "display_quantity": 300.0,
+      "display_unit": "g",
+      "required_quantity": 300.0,
+      "preparation": "rinsed",
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 6,
+      "ingredient_id": 5,
+      "display_quantity": 300.0,
+      "display_unit": "g",
+      "required_quantity": 300.0,
+      "preparation": "finely chopped",
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 6,
+      "ingredient_id": 36,
+      "display_quantity": 3.0,
+      "display_unit": "tbsp",
+      "required_quantity": 21.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 6,
+      "ingredient_id": 10,
+      "display_quantity": 4.0,
+      "display_unit": "cloves",
+      "required_quantity": 20.0,
+      "preparation": "minced",
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 6,
+      "ingredient_id": 11,
+      "display_quantity": 10.0,
+      "display_unit": "g",
+      "required_quantity": 10.0,
+      "preparation": "minced",
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 6,
+      "ingredient_id": 50,
+      "display_quantity": 4.0,
+      "display_unit": "tbsp",
+      "required_quantity": 60.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 6,
+      "ingredient_id": 46,
+      "display_quantity": 900.0,
+      "display_unit": "ml",
+      "required_quantity": 900.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 6,
+      "ingredient_id": 47,
+      "display_quantity": 1.0,
+      "display_unit": "tsp",
+      "required_quantity": 6.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 6,
+      "ingredient_id": 23,
+      "display_quantity": 4.0,
+      "display_unit": "whole",
+      "required_quantity": 4.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 9
+    },
+    {
+      "recipe_id": 7,
+      "ingredient_id": 25,
+      "display_quantity": 400.0,
+      "display_unit": "g",
+      "required_quantity": 400.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 7,
+      "ingredient_id": 42,
+      "display_quantity": 1500.0,
+      "display_unit": "ml",
+      "required_quantity": 1500.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 7,
+      "ingredient_id": 4,
+      "display_quantity": 300.0,
+      "display_unit": "g",
+      "required_quantity": 300.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 7,
+      "ingredient_id": 17,
+      "display_quantity": 4.0,
+      "display_unit": "whole",
+      "required_quantity": 4.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 7,
+      "ingredient_id": 29,
+      "display_quantity": 5.0,
+      "display_unit": "tbsp",
+      "required_quantity": 75.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 7,
+      "ingredient_id": 33,
+      "display_quantity": 2.0,
+      "display_unit": "tbsp",
+      "required_quantity": 30.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 7,
+      "ingredient_id": 12,
+      "display_quantity": 4.0,
+      "display_unit": "stalks",
+      "required_quantity": 60.0,
+      "preparation": "thinly sliced",
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 7,
+      "ingredient_id": 10,
+      "display_quantity": 4.0,
+      "display_unit": "cloves",
+      "required_quantity": 20.0,
+      "preparation": "minced",
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 7,
+      "ingredient_id": 11,
+      "display_quantity": 15.0,
+      "display_unit": "g",
+      "required_quantity": 15.0,
+      "preparation": "minced",
+      "is_optional": 0,
+      "sort_order": 9
+    },
+    {
+      "recipe_id": 7,
+      "ingredient_id": 50,
+      "display_quantity": 1.0,
+      "display_unit": "tbsp",
+      "required_quantity": 15.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 10
+    },
+    {
+      "recipe_id": 8,
+      "ingredient_id": 2,
+      "display_quantity": 700.0,
+      "display_unit": "g",
+      "required_quantity": 700.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 8,
+      "ingredient_id": 24,
+      "display_quantity": 300.0,
+      "display_unit": "g",
+      "required_quantity": 300.0,
+      "preparation": "rinsed",
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 8,
+      "ingredient_id": 46,
+      "display_quantity": 480.0,
+      "display_unit": "ml",
+      "required_quantity": 480.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 8,
+      "ingredient_id": 29,
+      "display_quantity": 6.0,
+      "display_unit": "tbsp",
+      "required_quantity": 90.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 8,
+      "ingredient_id": 33,
+      "display_quantity": 6.0,
+      "display_unit": "tbsp",
+      "required_quantity": 90.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 8,
+      "ingredient_id": 49,
+      "display_quantity": 2.0,
+      "display_unit": "tbsp",
+      "required_quantity": 25.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 8,
+      "ingredient_id": 11,
+      "display_quantity": 10.0,
+      "display_unit": "g",
+      "required_quantity": 10.0,
+      "preparation": "grated",
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 8,
+      "ingredient_id": 43,
+      "display_quantity": 1.0,
+      "display_unit": "tbsp",
+      "required_quantity": 8.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 8,
+      "ingredient_id": 50,
+      "display_quantity": 1.0,
+      "display_unit": "tbsp",
+      "required_quantity": 15.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 9
+    },
+    {
+      "recipe_id": 9,
+      "ingredient_id": 26,
+      "display_quantity": 400.0,
+      "display_unit": "g",
+      "required_quantity": 400.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 9,
+      "ingredient_id": 6,
+      "display_quantity": 150.0,
+      "display_unit": "g",
+      "required_quantity": 150.0,
+      "preparation": "diced",
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 9,
+      "ingredient_id": 17,
+      "display_quantity": 4.0,
+      "display_unit": "whole",
+      "required_quantity": 4.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 9,
+      "ingredient_id": 20,
+      "display_quantity": 100.0,
+      "display_unit": "g",
+      "required_quantity": 100.0,
+      "preparation": "finely grated",
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 9,
+      "ingredient_id": 48,
+      "display_quantity": 2.0,
+      "display_unit": "tsp",
+      "required_quantity": 4.6,
+      "preparation": "freshly ground",
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 9,
+      "ingredient_id": 47,
+      "display_quantity": 1.0,
+      "display_unit": "tbsp",
+      "required_quantity": 18.0,
+      "preparation": "for the pasta water",
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 9,
+      "ingredient_id": 46,
+      "display_quantity": 4000.0,
+      "display_unit": "ml",
+      "required_quantity": 4000.0,
+      "preparation": "for boiling",
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 10,
+      "ingredient_id": 27,
+      "display_quantity": 500.0,
+      "display_unit": "g",
+      "required_quantity": 500.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 10,
+      "ingredient_id": 46,
+      "display_quantity": 325.0,
+      "display_unit": "ml",
+      "required_quantity": 325.0,
+      "preparation": "lukewarm",
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 10,
+      "ingredient_id": 44,
+      "display_quantity": 1.0,
+      "display_unit": "tsp",
+      "required_quantity": 3.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 10,
+      "ingredient_id": 47,
+      "display_quantity": 2.0,
+      "display_unit": "tsp",
+      "required_quantity": 12.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 10,
+      "ingredient_id": 41,
+      "display_quantity": 400.0,
+      "display_unit": "g",
+      "required_quantity": 400.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 10,
+      "ingredient_id": 19,
+      "display_quantity": 250.0,
+      "display_unit": "g",
+      "required_quantity": 250.0,
+      "preparation": "torn and drained",
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 10,
+      "ingredient_id": 14,
+      "display_quantity": 15.0,
+      "display_unit": "g",
+      "required_quantity": 15.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 10,
+      "ingredient_id": 34,
+      "display_quantity": 2.0,
+      "display_unit": "tbsp",
+      "required_quantity": 30.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 11,
+      "ingredient_id": 3,
+      "display_quantity": 500.0,
+      "display_unit": "g",
+      "required_quantity": 500.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 11,
+      "ingredient_id": 28,
+      "display_quantity": 12.0,
+      "display_unit": "whole",
+      "required_quantity": 12.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 11,
+      "ingredient_id": 5,
+      "display_quantity": 150.0,
+      "display_unit": "g",
+      "required_quantity": 150.0,
+      "preparation": "finely diced",
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 11,
+      "ingredient_id": 37,
+      "display_quantity": 3.0,
+      "display_unit": "tbsp",
+      "required_quantity": 24.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 11,
+      "ingredient_id": 13,
+      "display_quantity": 25.0,
+      "display_unit": "g",
+      "required_quantity": 25.0,
+      "preparation": "chopped",
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 11,
+      "ingredient_id": 15,
+      "display_quantity": 2.0,
+      "display_unit": "whole",
+      "required_quantity": 2.0,
+      "preparation": "cut into wedges",
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 11,
+      "ingredient_id": 16,
+      "display_quantity": 2.0,
+      "display_unit": "whole",
+      "required_quantity": 2.0,
+      "preparation": "sliced",
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 11,
+      "ingredient_id": 50,
+      "display_quantity": 1.0,
+      "display_unit": "tbsp",
+      "required_quantity": 15.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 11,
+      "ingredient_id": 46,
+      "display_quantity": 60.0,
+      "display_unit": "ml",
+      "required_quantity": 60.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 9
+    },
+    {
+      "recipe_id": 12,
+      "ingredient_id": 2,
+      "display_quantity": 600.0,
+      "display_unit": "g",
+      "required_quantity": 600.0,
+      "preparation": "diced",
+      "is_optional": 0,
+      "sort_order": 1
+    },
+    {
+      "recipe_id": 12,
+      "ingredient_id": 24,
+      "display_quantity": 300.0,
+      "display_unit": "g",
+      "required_quantity": 300.0,
+      "preparation": "rinsed",
+      "is_optional": 0,
+      "sort_order": 2
+    },
+    {
+      "recipe_id": 12,
+      "ingredient_id": 46,
+      "display_quantity": 450.0,
+      "display_unit": "ml",
+      "required_quantity": 450.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 3
+    },
+    {
+      "recipe_id": 12,
+      "ingredient_id": 40,
+      "display_quantity": 240.0,
+      "display_unit": "g",
+      "required_quantity": 240.0,
+      "preparation": "drained and rinsed (1 can)",
+      "is_optional": 0,
+      "sort_order": 4
+    },
+    {
+      "recipe_id": 12,
+      "ingredient_id": 16,
+      "display_quantity": 2.0,
+      "display_unit": "whole",
+      "required_quantity": 2.0,
+      "preparation": "sliced",
+      "is_optional": 0,
+      "sort_order": 5
+    },
+    {
+      "recipe_id": 12,
+      "ingredient_id": 15,
+      "display_quantity": 2.0,
+      "display_unit": "whole",
+      "required_quantity": 2.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 6
+    },
+    {
+      "recipe_id": 12,
+      "ingredient_id": 13,
+      "display_quantity": 20.0,
+      "display_unit": "g",
+      "required_quantity": 20.0,
+      "preparation": "chopped",
+      "is_optional": 0,
+      "sort_order": 7
+    },
+    {
+      "recipe_id": 12,
+      "ingredient_id": 37,
+      "display_quantity": 3.0,
+      "display_unit": "tbsp",
+      "required_quantity": 24.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 8
+    },
+    {
+      "recipe_id": 12,
+      "ingredient_id": 50,
+      "display_quantity": 2.0,
+      "display_unit": "tbsp",
+      "required_quantity": 30.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 9
+    },
+    {
+      "recipe_id": 12,
+      "ingredient_id": 47,
+      "display_quantity": 1.0,
+      "display_unit": "tsp",
+      "required_quantity": 6.0,
+      "preparation": null,
+      "is_optional": 0,
+      "sort_order": 10
+    }
+  ],
+  "recipe_steps": [
+    {
+      "recipe_id": 1,
+      "step_number": 1,
+      "instruction": "Simmer the rice in the water, covered, over low heat until tender. Rest it off the heat for 10 minutes.",
+      "timer_seconds": 900
+    },
+    {
+      "recipe_id": 1,
+      "step_number": 2,
+      "instruction": "Blanch the spinach for 30 seconds, rinse it in cold water and squeeze it dry. Season with half the salt and a little sesame oil.",
+      "timer_seconds": 30
+    },
+    {
+      "recipe_id": 1,
+      "step_number": 3,
+      "instruction": "Heat a little of the neutral oil and saute the carrots with the remaining salt until just tender.",
+      "timer_seconds": 180
+    },
+    {
+      "recipe_id": 1,
+      "step_number": 4,
+      "instruction": "Brown the beef with the garlic, soy sauce and half the sugar until it reaches 71 C / 160 F. Wash your hands and anything the raw beef touched.",
+      "timer_seconds": 420
+    },
+    {
+      "recipe_id": 1,
+      "step_number": 5,
+      "instruction": "Stir the gochujang with the remaining sugar, the remaining sesame oil and a spoonful of water to make the sauce.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 1,
+      "step_number": 6,
+      "instruction": "Fry the eggs in the remaining neutral oil until the whites are set. Cook the yolks until firm for anyone at higher risk.",
+      "timer_seconds": 180
+    },
+    {
+      "recipe_id": 1,
+      "step_number": 7,
+      "instruction": "Divide the rice between bowls. Arrange the beef, spinach and carrots on top, add an egg and the sauce, and mix before eating.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 2,
+      "step_number": 1,
+      "instruction": "Boil the eggs until the yolks are firm, cool them in cold water and peel them.",
+      "timer_seconds": 600
+    },
+    {
+      "recipe_id": 2,
+      "step_number": 2,
+      "instruction": "Bring the water to a simmer and whisk in the gochujang, soy sauce, sugar and garlic.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 2,
+      "step_number": 3,
+      "instruction": "Add the rice cakes and simmer, stirring often, until they are soft and the sauce is thick and glossy.",
+      "timer_seconds": 600
+    },
+    {
+      "recipe_id": 2,
+      "step_number": 4,
+      "instruction": "Stir in the scallions and boiled eggs, warm through for a minute and serve hot.",
+      "timer_seconds": 60
+    },
+    {
+      "recipe_id": 3,
+      "step_number": 1,
+      "instruction": "Toss the chicken with one tablespoon of the soy sauce and one tablespoon of the cornstarch. Leave for 10 minutes, and wash your hands and anything the raw chicken touched.",
+      "timer_seconds": 600
+    },
+    {
+      "recipe_id": 3,
+      "step_number": 2,
+      "instruction": "Mix the remaining soy sauce and cornstarch with the rice vinegar, sugar and water.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 3,
+      "step_number": 3,
+      "instruction": "Heat the neutral oil in a wok and stir-fry the chiles until they just darken. Take care not to burn them.",
+      "timer_seconds": 20
+    },
+    {
+      "recipe_id": 3,
+      "step_number": 4,
+      "instruction": "Add the chicken, in two batches if the pan is crowded, and stir-fry until browned and cooked to 74 C / 165 F.",
+      "timer_seconds": 360
+    },
+    {
+      "recipe_id": 3,
+      "step_number": 5,
+      "instruction": "Add the garlic, ginger and scallions and stir-fry until fragrant.",
+      "timer_seconds": 45
+    },
+    {
+      "recipe_id": 3,
+      "step_number": 6,
+      "instruction": "Pour in the sauce and toss until glossy. Stir in the peanuts and serve.",
+      "timer_seconds": 60
+    },
+    {
+      "recipe_id": 4,
+      "step_number": 1,
+      "instruction": "Toss the cabbage with the salt, leave for 10 minutes, then squeeze out as much liquid as you can.",
+      "timer_seconds": 600
+    },
+    {
+      "recipe_id": 4,
+      "step_number": 2,
+      "instruction": "Mix the pork, cabbage, scallions, ginger, sesame oil and half the soy sauce until sticky. Do not taste the raw filling, and wash your hands and anything it touched.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 4,
+      "step_number": 3,
+      "instruction": "Place a small spoonful of filling on each wrapper, moisten the edge with a little extra water, fold and pinch to seal.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 4,
+      "step_number": 4,
+      "instruction": "Cook in two batches. For each one, heat half the neutral oil in a wide pan and fry half the dumplings until golden underneath.",
+      "timer_seconds": 150
+    },
+    {
+      "recipe_id": 4,
+      "step_number": 5,
+      "instruction": "Add half the water, cover and steam until the filling reaches 71 C / 160 F.",
+      "timer_seconds": 420
+    },
+    {
+      "recipe_id": 4,
+      "step_number": 6,
+      "instruction": "Uncover and cook until the bases are crisp again. Repeat with the second batch. Serve with the remaining soy sauce for dipping.",
+      "timer_seconds": 90
+    },
+    {
+      "recipe_id": 5,
+      "step_number": 1,
+      "instruction": "Cook the onions in a heavy dry pot over low heat, stirring often, until deeply softened. Add a splash of water if they stick.",
+      "timer_seconds": 2400
+    },
+    {
+      "recipe_id": 5,
+      "step_number": 2,
+      "instruction": "Stir in the butter and berbere and cook gently until fragrant.",
+      "timer_seconds": 600
+    },
+    {
+      "recipe_id": 5,
+      "step_number": 3,
+      "instruction": "Add the garlic, ginger and salt and cook for a few minutes.",
+      "timer_seconds": 180
+    },
+    {
+      "recipe_id": 5,
+      "step_number": 4,
+      "instruction": "Add the chicken and the water, then wash your hands and anything the raw chicken touched. Simmer until tender, thick and at least 74 C / 165 F.",
+      "timer_seconds": 2100
+    },
+    {
+      "recipe_id": 5,
+      "step_number": 5,
+      "instruction": "Meanwhile, boil the eggs until the yolks are firm, then peel them and score them lightly.",
+      "timer_seconds": 600
+    },
+    {
+      "recipe_id": 5,
+      "step_number": 6,
+      "instruction": "Add the eggs to the stew and warm through. Serve on the injera.",
+      "timer_seconds": 300
+    },
+    {
+      "recipe_id": 6,
+      "step_number": 1,
+      "instruction": "Cook the onions in the neutral oil over medium-low heat until soft and golden.",
+      "timer_seconds": 720
+    },
+    {
+      "recipe_id": 6,
+      "step_number": 2,
+      "instruction": "Add the berbere, garlic and ginger and stir until fragrant, adding a splash of water if it catches.",
+      "timer_seconds": 180
+    },
+    {
+      "recipe_id": 6,
+      "step_number": 3,
+      "instruction": "Stir in the lentils and the water and bring to a simmer.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 6,
+      "step_number": 4,
+      "instruction": "Cook gently, stirring now and then, until the lentils are soft and thick.",
+      "timer_seconds": 1500
+    },
+    {
+      "recipe_id": 6,
+      "step_number": 5,
+      "instruction": "Season with the salt and serve with the injera.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 7,
+      "step_number": 1,
+      "instruction": "Boil the eggs for 7 minutes for a soft yolk. For anyone at higher risk, boil them for 10 to 12 minutes until firm. Cool them in cold water and peel them.",
+      "timer_seconds": 420
+    },
+    {
+      "recipe_id": 7,
+      "step_number": 2,
+      "instruction": "Heat the neutral oil and brown the pork with one tablespoon of the soy sauce until it reaches 71 C / 160 F. Set aside on a clean plate.",
+      "timer_seconds": 420
+    },
+    {
+      "recipe_id": 7,
+      "step_number": 3,
+      "instruction": "In the same pot, cook the garlic and ginger until fragrant.",
+      "timer_seconds": 60
+    },
+    {
+      "recipe_id": 7,
+      "step_number": 4,
+      "instruction": "Add the broth, mirin and remaining soy sauce and simmer gently.",
+      "timer_seconds": 600
+    },
+    {
+      "recipe_id": 7,
+      "step_number": 5,
+      "instruction": "Cook the noodles in boiling water until just firm, then drain well.",
+      "timer_seconds": 180
+    },
+    {
+      "recipe_id": 7,
+      "step_number": 6,
+      "instruction": "Divide the noodles and broth between bowls. Top with the pork, halved eggs and scallions.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 8,
+      "step_number": 1,
+      "instruction": "Set aside two tablespoons of the water. Simmer the rice in the rest, covered, over low heat until tender.",
+      "timer_seconds": 900
+    },
+    {
+      "recipe_id": 8,
+      "step_number": 2,
+      "instruction": "Mix the soy sauce, mirin, sugar and ginger. Stir the cornstarch into the reserved water.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 8,
+      "step_number": 3,
+      "instruction": "Heat the neutral oil and sear the chicken on both sides until golden and cooked to 74 C / 165 F. Wash your hands and anything the raw chicken touched.",
+      "timer_seconds": 720
+    },
+    {
+      "recipe_id": 8,
+      "step_number": 4,
+      "instruction": "Pour in the soy mixture and simmer, turning the chicken to coat it.",
+      "timer_seconds": 120
+    },
+    {
+      "recipe_id": 8,
+      "step_number": 5,
+      "instruction": "Stir in the cornstarch mixture and cook until glossy. Slice the chicken and serve over the rice.",
+      "timer_seconds": 60
+    },
+    {
+      "recipe_id": 9,
+      "step_number": 1,
+      "instruction": "Bring the water to a boil with the salt and cook the spaghetti until al dente. Save a cup of the cooking water.",
+      "timer_seconds": 540
+    },
+    {
+      "recipe_id": 9,
+      "step_number": 2,
+      "instruction": "Meanwhile, cook the pancetta over medium heat until crisp. Take the pan off the heat.",
+      "timer_seconds": 480
+    },
+    {
+      "recipe_id": 9,
+      "step_number": 3,
+      "instruction": "Whisk the eggs with the pecorino and black pepper.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 9,
+      "step_number": 4,
+      "instruction": "Toss the hot spaghetti with the pancetta off the heat and let it cool for a few seconds.",
+      "timer_seconds": 20
+    },
+    {
+      "recipe_id": 9,
+      "step_number": 5,
+      "instruction": "Stir in the egg mixture quickly, loosening it with cooking water until silky. The eggs may not cook fully. Use pasteurized eggs, especially for young children, older adults, or anyone pregnant or with a weakened immune system.",
+      "timer_seconds": 60
+    },
+    {
+      "recipe_id": 10,
+      "step_number": 1,
+      "instruction": "Mix the flour, yeast and water, then add three quarters of the salt and knead until smooth.",
+      "timer_seconds": 600
+    },
+    {
+      "recipe_id": 10,
+      "step_number": 2,
+      "instruction": "Cover the dough and leave it in a warm place until doubled in size.",
+      "timer_seconds": 5400
+    },
+    {
+      "recipe_id": 10,
+      "step_number": 3,
+      "instruction": "Heat the oven to its highest setting with a tray or pizza stone inside.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 10,
+      "step_number": 4,
+      "instruction": "Season the tomatoes with the remaining salt. Divide the dough in two and stretch each piece into a round.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 10,
+      "step_number": 5,
+      "instruction": "Top one round with half the tomato and mozzarella and bake until blistered and golden, about 10 minutes. Repeat with the second.",
+      "timer_seconds": 600
+    },
+    {
+      "recipe_id": 10,
+      "step_number": 6,
+      "instruction": "Finish with the basil and olive oil and serve at once.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 11,
+      "step_number": 1,
+      "instruction": "Heat the neutral oil and soften half the onion.",
+      "timer_seconds": 180
+    },
+    {
+      "recipe_id": 11,
+      "step_number": 2,
+      "instruction": "Add the beef and brown it, breaking it up, until it reaches 71 C / 160 F. Wash your hands and anything the raw beef touched.",
+      "timer_seconds": 420
+    },
+    {
+      "recipe_id": 11,
+      "step_number": 3,
+      "instruction": "Stir in the taco spice blend and the water and simmer until saucy.",
+      "timer_seconds": 180
+    },
+    {
+      "recipe_id": 11,
+      "step_number": 4,
+      "instruction": "Warm the tortillas in a dry pan until soft and lightly charred.",
+      "timer_seconds": 60
+    },
+    {
+      "recipe_id": 11,
+      "step_number": 5,
+      "instruction": "Fill the tortillas with the beef, avocado, cilantro and remaining onion. Serve with the lime wedges.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 12,
+      "step_number": 1,
+      "instruction": "Simmer the rice in the water with the salt, covered, over low heat until tender.",
+      "timer_seconds": 900
+    },
+    {
+      "recipe_id": 12,
+      "step_number": 2,
+      "instruction": "Toss the chicken with the taco spice blend, then wash your hands and anything the raw chicken touched.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 12,
+      "step_number": 3,
+      "instruction": "Heat the neutral oil and cook the chicken until browned and at least 74 C / 165 F.",
+      "timer_seconds": 540
+    },
+    {
+      "recipe_id": 12,
+      "step_number": 4,
+      "instruction": "Heat the black beans in a small pan until steaming hot.",
+      "timer_seconds": 180
+    },
+    {
+      "recipe_id": 12,
+      "step_number": 5,
+      "instruction": "Fold the cilantro and the juice of one lime through the rice.",
+      "timer_seconds": null
+    },
+    {
+      "recipe_id": 12,
+      "step_number": 6,
+      "instruction": "Divide the rice between bowls and top with the chicken, beans and avocado. Cut the other lime into wedges to serve.",
+      "timer_seconds": null
+    }
+  ]
+}
