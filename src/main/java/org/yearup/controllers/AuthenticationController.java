@@ -14,8 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import org.yearup.models.Profile;
-import org.yearup.service.ProfileService;
+import org.yearup.service.RegistrationService;
 import org.yearup.service.UserService;
 import org.yearup.models.authentication.LoginDto;
 import org.yearup.models.authentication.LoginResponseDto;
@@ -32,13 +31,13 @@ public class AuthenticationController {
     private final TokenProvider tokenProvider;
     private final AuthenticationManager authenticationManager;
     private UserService userService;
-    private ProfileService profileService;
+    private final RegistrationService registrationService;
 
-    public AuthenticationController(TokenProvider tokenProvider, AuthenticationManager authenticationManager, UserService userService, ProfileService profileService) {
+    public AuthenticationController(TokenProvider tokenProvider, AuthenticationManager authenticationManager, UserService userService, RegistrationService registrationService) {
         this.tokenProvider = tokenProvider;
         this.authenticationManager = authenticationManager;
         this.userService = userService;
-        this.profileService = profileService;
+        this.registrationService = registrationService;
     }
 
     @RequestMapping(value = "/login", method = RequestMethod.POST)
@@ -78,20 +77,7 @@ public class AuthenticationController {
             );
         }
 
-        boolean exists = userService.exists(newUser.getUsername());
-        if (exists)
-        {
-            // duplicate username -> 400 (not a 500)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User Already Exists.");
-        }
-
-        // create user
-        User user = userService.create(new User(0, newUser.getUsername(), newUser.getPassword(), "ROLE_USER"));
-
-        // create profile
-        Profile profile = new Profile();
-        profile.setUserId(user.getId());
-        profileService.create(profile);
+        User user = registrationService.register(newUser.getUsername(), newUser.getPassword());
 
         return new ResponseEntity<>(user, HttpStatus.CREATED);
     }

@@ -14,6 +14,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.yearup.exception.ProductDeletionConflictException;
 import org.yearup.models.Product;
 import org.yearup.service.ProductService;
 import org.springframework.http.MediaType;
@@ -456,6 +457,22 @@ class ProductsControllerTest {
 
         verify(productService, never()).delete(anyInt());
     }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void delete_shouldReturn409WithOnlyTheSafeReason() throws Exception
+    {
+        when(productService.getById(1)).thenReturn(bananas);
+        doThrow(new ProductDeletionConflictException("Used by: orders",
+                new IllegalStateException("internal SQL detail")))
+                .when(productService).delete(1);
+
+        mockMvc.perform(delete("/products/1"))
+                .andExpect(status().isConflict())
+                .andExpect(content().string("{\"status\":409,"
+                        + "\"error\":\"Conflict\","
+                        + "\"message\":\"Used by: orders\"}"));
+    }
+
     @Test
     @WithMockUser(roles = "USER")
     void delete_shouldRejectCustomer() throws Exception

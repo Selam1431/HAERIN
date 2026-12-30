@@ -5,7 +5,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.yearup.exception.ProductDeletionConflictException;
 import org.yearup.models.Product;
+import org.yearup.models.dto.ApiErrorDto;
 import org.yearup.service.ProductService;
 
 import java.math.BigDecimal;
@@ -73,5 +75,19 @@ public class ProductsController
 
         productService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // The service writes these messages for the client, so they are safe.
+    @ExceptionHandler(ProductDeletionConflictException.class)
+    public ResponseEntity<ApiErrorDto> handleDeletionConflict(
+            ProductDeletionConflictException exception)
+    {
+        HttpStatus status = HttpStatus.CONFLICT;
+
+        return ResponseEntity.status(status).body(new ApiErrorDto(
+                status.value(),
+                status.getReasonPhrase(),
+                exception.getMessage()
+        ));
     }
 }
