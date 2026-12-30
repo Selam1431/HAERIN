@@ -1,0 +1,23 @@
+# Runs only the shop front, beside the existing stack and without touching it:
+#   docker compose -f frontend/compose.yaml up --build -d
+# It has its own project name, so it never recreates mysql, api or ai-service.
+name: haerin-frontend
+services:
+  frontend:
+    build: .
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:80"
+    environment:
+      # The API as this container sees it. The default is the port the existing
+      # api service already publishes on this computer.
+      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:8080}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /etc/nginx/conf.d
+    security_opt:
+      - no-new-privileges:true

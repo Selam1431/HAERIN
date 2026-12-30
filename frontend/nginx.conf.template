@@ -1,0 +1,58 @@
+server {
+  listen 80;
+  server_tokens off;
+  root /usr/share/nginx/html;
+
+  gzip on;
+  gzip_types text/css application/javascript image/svg+xml application/json;
+
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options DENY always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+
+  location = /healthz {
+    access_log off;
+    default_type text/plain;
+    return 200 "ok\n";
+  }
+
+  # /api/products here is /products on Spring Boot.
+  location /api/ {
+    proxy_pass ${API_UPSTREAM}/;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    # Longer than the backend's own limits, so its answer always arrives.
+    proxy_read_timeout 90s;
+    # Docker Desktop can give host.docker.internal two addresses, and only one
+    # may lead to the API. If a connection fails, nginx uses the other one.
+    # A POST that has reached the API is never sent again (that would need
+    # "non_idempotent"), so an order cannot be placed twice from this side.
+    proxy_connect_timeout 3s;
+    proxy_next_upstream error timeout;
+    proxy_next_upstream_tries 2;
+    # No second try after a slow answer, only after a failed connection
+    proxy_next_upstream_timeout 5s;
+    client_max_body_size 1m;
+  }
+
+  # Built files carry a fingerprint in their name and never change.
+  location /assets/ {
+    expires 1y;
+    try_files $uri =404;
+  }
+  location ~ ^/(images|clips)/ {
+    expires 7d;
+    try_files $uri =404;
+  }
+
+  # Every other address is a page of the shop.
+  location / {
+    try_files $uri /index.html;
+  }
+  location = /index.html {
+    expires -1;
+  }
+}
