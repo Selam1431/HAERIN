@@ -51,6 +51,27 @@ public class ChefService
         this.recipeDiscovery = recipeDiscovery;
     }
 
+    /**
+     * Finds recipes for a message in everyday language, in three steps:
+     *
+     * <ol>
+     *   <li>Fixed Java rules turn the message into exact filters.</li>
+     *   <li>Words that are left over are searched by keywords and, if the AI
+     *       service is available, by meaning.</li>
+     *   <li>The filters are applied to the recipes in MySQL.</li>
+     * </ol>
+     *
+     * <p>AI only affects how recipes match leftover words. Recipes, prices and
+     * stock always come from the database. If a restriction is unclear, the answer
+     * is a question instead of results that could be wrong.
+     *
+     * @param userId  the customer, whose cart is read but never changed
+     * @param request the message, the filters that are already active and the
+     *                number of results
+     * @return the results or questions, the filters understood, and notices
+     * @throws ResponseStatusException 400 if the filters contain unknown IDs or
+     *         contradict each other
+     */
     public ChefResponseDto discover(int userId, ChefRequestDto request)
     {
         ChefVocabulary vocabulary = new ChefVocabulary(

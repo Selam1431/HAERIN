@@ -65,7 +65,16 @@ public class RecipeSearchClient
                 AiHttp.client(properties, properties.indexTimeout());
     }
 
-    // Recipe ID to similarity. The version identifies the documents.
+    /**
+     * Compares a text with the recipe texts by meaning, using embeddings.
+     *
+     * @param query     the customer's words; they are never logged
+     * @param version   identifies this exact set of documents
+     * @param documents the recipe texts
+     * @return recipe ID to similarity, for exactly the given recipes
+     * @throws AiUnavailableException if search is switched off, busy, unreachable,
+     *         still indexing or returns an unusable answer
+     */
     public Map<Integer, Double> search(
             String query, String version, List<Document> documents)
             throws AiUnavailableException

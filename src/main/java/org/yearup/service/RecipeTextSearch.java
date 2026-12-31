@@ -70,6 +70,13 @@ class RecipeTextSearch
         this.recipeSearchClient = recipeSearchClient;
     }
 
+    /**
+     * Scores the published recipes for a text. If the AI service is slow, busy or
+     * switched off, the keyword scores are used alone, so search keeps working.
+     *
+     * @param text the words that no filter used, or {@code null}
+     * @return the scores, and whether AI helped or why it did not
+     */
     // No transaction: a database connection must not wait for the AI service.
     Relevance search(String text)
     {

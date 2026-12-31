@@ -13,8 +13,10 @@ import org.yearup.service.UserService;
 
 import java.security.Principal;
 
-// AI Personal Chef. POST because the message does not belong in a URL or in
-// access logs. Nothing is changed or stored.
+/**
+ * AI Personal Chef. POST because the message does not belong in a URL or in
+ * access logs. Nothing is changed or stored.
+ */
 @RestController
 @RequestMapping("/chef")
 @CrossOrigin
@@ -30,6 +32,14 @@ public class ChefController
         this.userService = userService;
     }
 
+    /**
+     * Finds recipes for a message, such as "a Korean meal under $30".
+     *
+     * @param request   the message and the filters that are already active
+     * @param principal the signed-in user
+     * @return recipes that match, or questions if something is unclear
+     * @throws ResponseStatusException 400 if the filters are not valid
+     */
     @PostMapping("/discover")
     public ChefResponseDto discover(
             @Valid @RequestBody ChefRequestDto request, Principal principal)

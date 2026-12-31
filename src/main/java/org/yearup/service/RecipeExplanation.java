@@ -103,7 +103,13 @@ record RecipeExplanation(
                 toOptions(openings), toOptions(highlights), toOptions(closings));
     }
 
-    // Empty unless every ID is one that was offered
+    /**
+     * Turns the model's choice into text. This check is what stops a model from
+     * adding its own facts.
+     *
+     * @param selection the IDs that the model returned
+     * @return the sentences; empty unless every ID is one that was offered
+     */
     Optional<String> render(PhraseChoice.Selection selection)
     {
         String opening = openings.get(selection.openingId());

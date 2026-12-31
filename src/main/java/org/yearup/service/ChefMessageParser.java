@@ -337,6 +337,16 @@ final class ChefMessageParser
         this.draft = new CriteriaDraft(start);
     }
 
+    /**
+     * Reads a message, such as "Korean, under $30, less than 40 minutes".
+     * "Under $30" becomes a limit of 29.99, and "less than 40 minutes" becomes 39.
+     *
+     * @param message    the customer's text
+     * @param start      the filters that are already active, which the message
+     *                   can change
+     * @param vocabulary the ingredients, tags and cuisines from the database
+     * @return the filters, the words left for text search, and any questions
+     */
     static Parsed parse(
             String message, ChefCriteriaDto start, ChefVocabulary vocabulary)
     {

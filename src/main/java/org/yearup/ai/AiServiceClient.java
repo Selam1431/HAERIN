@@ -30,6 +30,14 @@ public class AiServiceClient
         this.restClient = AiHttp.client(properties, properties.readTimeout());
     }
 
+    /**
+     * Asks the model to choose from prepared sentences.
+     *
+     * @param request the sentences to choose from
+     * @return the chosen IDs, which the caller must still check
+     * @throws AiUnavailableException if AI is switched off, busy, unreachable, too
+     *         slow or returns an unusable answer
+     */
     public PhraseChoice.Selection choose(PhraseChoice.Request request)
             throws AiUnavailableException
     {

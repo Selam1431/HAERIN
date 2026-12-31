@@ -29,6 +29,19 @@ public class ExplanationService
         this.aiServiceClient = aiServiceClient;
     }
 
+    /**
+     * Explains one recommendation in a few short sentences. The model only picks
+     * the IDs of sentences that Java has already filled in with verified data. If
+     * it picks an ID that was not offered, or does not answer, the default
+     * sentences are used.
+     *
+     * @param userId    the customer
+     * @param recipeId  the recipe
+     * @param selection the servings and ingredient choices
+     * @return the text, its source and the reason for a fallback
+     * @throws org.springframework.web.server.ResponseStatusException 404 if the
+     *         recipe is missing or unpublished, or 400 if the choices do not fit it
+     */
     public ExplanationDto explain(
             int userId, int recipeId, RecipeSelectionDto selection)
     {
