@@ -50,6 +50,23 @@ public class RecipeCartService
         this.shoppingCartService = shoppingCartService;
     }
 
+    /**
+     * Adds the ingredients of a recipe to the cart, scaled to the requested
+     * servings. Optional ingredients and staples such as salt are bought only if
+     * the customer chose them.
+     *
+     * <p>If one ingredient has too little stock, nothing is added. An ingredient
+     * that no product supplies is reported as unavailable, and the rest is added.
+     * Packages that are already in the cart do not count toward the recipe here.
+     *
+     * @param userId   the customer
+     * @param recipeId the recipe
+     * @param request  the servings and the customer's ingredient choices
+     * @return what was added, what was skipped and why, and the updated cart
+     * @throws ResponseStatusException 404 if the recipe is missing or unpublished,
+     *         400 if the choices do not fit the recipe or nothing is left to buy,
+     *         or 409 if there is not enough stock
+     */
     @Transactional
     public RecipeCartResponseDto addRecipeToCart(
             int userId, int recipeId, ShopRecipeRequestDto request)

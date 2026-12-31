@@ -113,7 +113,18 @@ class RecipeDiscovery
         this.recommendationService = recommendationService;
     }
 
-    // onlyUnusedFoods: every food the customer named is in no recipe.
+    /**
+     * Finds the recipes that pass every filter and sorts them.
+     *
+     * @param userId          the customer, whose cart is compared with the recipes
+     * @param criteria        the filters
+     * @param relevance       the text search scores; they rank and narrow the
+     *                        allowed recipes, but never add one
+     * @param onlyUnusedFoods {@code true} if every food the customer named is in no
+     *                        recipe
+     * @param limit           the highest number of results
+     * @return the results; if there are none, the single changes that would help
+     */
     @Transactional(readOnly = true)
     Discovery discover(
             int userId,

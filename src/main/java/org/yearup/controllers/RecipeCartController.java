@@ -15,6 +15,9 @@ import org.yearup.service.UserService;
 
 import java.security.Principal;
 
+/**
+ * Shop the Recipe: adds the ingredients of a recipe to the customer's cart.
+ */
 @RestController
 @RequestMapping("/cart/recipes")
 @CrossOrigin
@@ -35,7 +38,17 @@ public class RecipeCartController
         this.userService = userService;
     }
 
-    // The body is optional. Without it, the recipe's own servings are used.
+    /**
+     * Adds a recipe's ingredients to the cart. The body is optional: without it,
+     * the recipe's own servings are used.
+     *
+     * @param id        the recipe
+     * @param request   the servings and ingredient choices, or {@code null}
+     * @param principal the signed-in user
+     * @return what was added and skipped, with status 201
+     * @throws ResponseStatusException 404 for an unknown recipe, 400 if nothing is
+     *         left to buy, or 409 if there is not enough stock
+     */
     @PostMapping("/{id}")
     public ResponseEntity<RecipeCartResponseDto> addRecipe(
             @PathVariable

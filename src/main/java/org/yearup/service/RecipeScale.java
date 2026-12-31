@@ -10,7 +10,14 @@ import java.math.RoundingMode;
  */
 record RecipeScale(int requestedServings, int originalServings)
 {
-    // Null means the recipe's own number of servings.
+    /**
+     * Creates the scale for a recipe.
+     *
+     * @param requestedServings the servings to cook, or {@code null} for the
+     *                          recipe's own number
+     * @param originalServings  the servings that the recipe was written for
+     * @return the scale
+     */
     static RecipeScale of(Integer requestedServings, int originalServings)
     {
         return new RecipeScale(
@@ -21,12 +28,27 @@ record RecipeScale(int requestedServings, int originalServings)
         );
     }
 
+    /**
+     * Tells whether the customer already has enough of an ingredient.
+     *
+     * @param requiredQuantity the amount for the recipe's original servings
+     * @param available        the amount the customer has
+     * @return {@code true} if nothing is missing at the requested servings
+     */
     boolean isCovered(BigDecimal requiredQuantity, BigDecimal available)
     {
         return shortfallTimesOriginal(requiredQuantity, available).signum() == 0;
     }
 
-    // Whole packages needed for what is still missing
+    /**
+     * Calculates the whole packages needed for what is still missing. Always
+     * rounded up, because a shop does not sell part of a package.
+     *
+     * @param requiredQuantity the amount for the recipe's original servings
+     * @param available        the amount the customer has
+     * @param packageQuantity  the amount in one package
+     * @return the number of packages; 0 if nothing is missing
+     */
     BigDecimal packagesNeeded(
             BigDecimal requiredQuantity,
             BigDecimal available,

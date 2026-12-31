@@ -9,11 +9,27 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-// One product, and how many packages of it to buy for an ingredient
+/**
+ * One product, and how many packages of it to buy for an ingredient.
+ *
+ * @param offer     the product and its package size
+ * @param packages  the number of packages
+ * @param lineTotal the price of all these packages
+ */
 record PackagePurchase(ProductOffer offer, int packages, BigDecimal lineTotal)
 {
-    // The cheapest total among products with enough stock left. The lowest
-    // product ID breaks ties. Empty when no single product has enough stock.
+    /**
+     * Chooses the product with the lowest total price, not the lowest price per
+     * package. The lowest product ID breaks ties, so the answer is always the same.
+     *
+     * @param offers           the products that contain the ingredient
+     * @param cartQuantities   product ID to packages already in the cart; these
+     *                         reduce the stock that is left
+     * @param scale            the recipe's servings
+     * @param requiredQuantity the amount for the recipe's original servings
+     * @param available        the amount the customer already has
+     * @return the purchase; empty if no single product has enough stock
+     */
     static Optional<PackagePurchase> cheapest(
             Collection<ProductOffer> offers,
             Map<Integer, Integer> cartQuantities,

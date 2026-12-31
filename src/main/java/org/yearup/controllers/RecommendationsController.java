@@ -17,6 +17,10 @@ import org.yearup.service.UserService;
 import java.security.Principal;
 
 // Smart AI Cart. Always works on the cart of the authenticated user.
+/**
+ * Recipe recommendations for the customer's cart. The matches and costs are
+ * calculated from the database. AI is used only by {@link #explain}.
+ */
 @RestController
 @RequestMapping("/cart")
 @CrossOrigin
@@ -43,6 +47,13 @@ public class RecommendationsController
         this.userService = userService;
     }
 
+    /**
+     * Recommends recipes for the customer's cart, best match first.
+     *
+     * @param filter    the servings, tags to hide and number of results
+     * @param principal the signed-in user
+     * @return the ranked recipes
+     */
     @GetMapping("/recommendations")
     public RecommendationsDto recommend(
             @Valid @ModelAttribute RecommendationFilterDto filter,
@@ -62,7 +73,16 @@ public class RecommendationsController
                 getCurrentUserId(principal), recipeId, selection);
     }
 
-    // Always 200. The body says whether AI was involved.
+    /**
+     * Explains one recommendation. A problem with the AI service is not an error:
+     * the answer is still 200, and the body says whether AI was involved.
+     *
+     * @param recipeId  the recipe
+     * @param selection the servings and ingredient choices, or {@code null}
+     * @param principal the signed-in user
+     * @return the text, its source and the reason if AI was not used
+     * @throws ResponseStatusException 404 for an unknown recipe
+     */
     @PostMapping("/recommendations/{recipeId}/explanation")
     public ExplanationDto explain(
             @PathVariable @Positive(message = INVALID_ID) int recipeId,
@@ -76,7 +96,16 @@ public class RecommendationsController
         );
     }
 
-    // 201 when packages were added, 200 when nothing was left to add
+    /**
+     * Adds only the packages that the cart still lacks for a recipe.
+     *
+     * @param recipeId  the recipe
+     * @param request   the choices and the fingerprint of the recommendation
+     * @param principal the signed-in user
+     * @return status 201 when packages were added, 200 when nothing was left to add
+     * @throws ResponseStatusException 404 for an unknown recipe, or 409 if the
+     *         recommendation has changed
+     */
     @PostMapping("/recipes/{recipeId}/missing")
     public ResponseEntity<AddMissingResponseDto> addMissing(
             @PathVariable @Positive(message = INVALID_ID) int recipeId,

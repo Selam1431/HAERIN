@@ -74,6 +74,19 @@ public class RecommendationService
         this.recipeEvaluator = recipeEvaluator;
     }
 
+    /**
+     * Ranks the recipes that use something from the cart. Recipes whose missing
+     * ingredients can all be bought come first, then those with the larger share of
+     * covered ingredients. The covered amounts, the cost and the recipe ID decide
+     * remaining ties.
+     *
+     * @param userId the customer
+     * @param filter the servings, tags to hide, ingredients at home and the number
+     *               of results
+     * @return the best recipes, or the outcome {@code CART_EMPTY} or
+     *         {@code NO_MATCHES} without results
+     * @throws ResponseStatusException 400 if a confirmed ingredient is unknown
+     */
     public RecommendationsDto recommend(
             int userId, RecommendationFilterDto filter)
     {
@@ -114,6 +127,16 @@ public class RecommendationService
         );
     }
 
+    /**
+     * Compares one recipe with the cart and adds its cooking stages.
+     *
+     * @param userId    the customer
+     * @param recipeId  the recipe
+     * @param selection the servings and ingredient choices
+     * @return the comparison, the cooking stages and the safety notices
+     * @throws ResponseStatusException 404 if the recipe is missing or unpublished,
+     *         or 400 if the choices do not fit the recipe
+     */
     public RecommendationDetailDto getRecommendation(
             int userId, int recipeId, RecipeSelectionDto selection)
     {

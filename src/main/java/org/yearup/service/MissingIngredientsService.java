@@ -39,6 +39,19 @@ public class MissingIngredientsService
         this.shoppingCartService = shoppingCartService;
     }
 
+    /**
+     * Adds the packages that the cart still lacks for a recipe. Sending the same
+     * request again adds nothing twice.
+     *
+     * @param userId   the customer
+     * @param recipeId the recipe
+     * @param request  the customer's choices and the fingerprint of the
+     *                 recommendation that the customer saw
+     * @return what was added, what cannot be bought, and the updated cart
+     * @throws ResponseStatusException 404 if the recipe is missing or unpublished,
+     *         400 if the choices do not fit the recipe, or 409 if the products,
+     *         packages or prices to buy changed since the customer saw them
+     */
     @Transactional
     public AddMissingResponseDto addMissing(
             int userId, int recipeId, AddMissingRequestDto request)
