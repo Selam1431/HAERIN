@@ -19,6 +19,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Propagation;
+/**
+ * Business rules for the product catalog: search, administration and safe
+ * deletion.
+ *
+ * <p>Two bugs of the starter project were fixed here: search left out products
+ * that were not featured, and an update did not save the stock.
+ */
 @Service
 public class ProductService
 {
@@ -44,6 +51,19 @@ public class ProductService
         this.mediaAssetRepository = mediaAssetRepository;
     }
 
+    /**
+     * Finds the products that match every given filter. A {@code null} filter is
+     * ignored.
+     *
+     * <p>Bug fix: the starter code also kept only featured products, so most of
+     * the catalog was missing from the results. That filter was removed.
+     *
+     * @param categoryId  the category, or {@code null} for all categories
+     * @param minPrice    the lowest price, inclusive, or {@code null}
+     * @param maxPrice    the highest price, inclusive, or {@code null}
+     * @param subCategory the subcategory in any letter case, or {@code null}
+     * @return the matching products, featured or not; empty if none match
+     */
     public List<Product> search(Integer categoryId, BigDecimal minPrice, BigDecimal maxPrice, String subCategory)
     {
         List<Product> products = categoryId != null
@@ -67,12 +87,36 @@ public class ProductService
         return productRepository.findById(productId).orElse(null);
     }
 
+    /**
+     * Adds a product. The database assigns the ID, so an ID sent by the client is
+     * ignored.
+     *
+     * @param product the product to add
+     * @return the saved product with its new ID
+     * @throws ResponseStatusException 400 if the category does not exist
+     */
     public Product create(Product product)
     {
         validateCategory(product.getCategoryId());
         product.setProductId(0);
         return productRepository.save(product);
     }
+    /**
+     * Replaces every editable field of a product, including the stock.
+     *
+     * <p>Bug fix: the starter code did not copy the stock, so the request
+     * answered 200 OK while the old stock stayed in the database.
+     *
+     * <p>The product row stays locked until the transaction ends, so an edit and a
+     * checkout cannot overwrite each other's stock. Hibernate saves the changed
+     * entity at commit, so no call to {@code save} is needed.
+     *
+     * @param productId the product to change
+     * @param product   the new values; the ID inside it is ignored
+     * @return the updated product
+     * @throws ResponseStatusException 404 if the product does not exist, or 400
+     *         if the category does not exist
+     */
     @Transactional
     public Product update(int productId, Product product)
     {
@@ -96,7 +140,15 @@ public class ProductService
         return existing;
     }
 
-    // Deletes a product only if nothing refers to it.
+    /**
+     * Deletes a product only if nothing refers to it.
+     *
+     * @param productId the product to delete
+     * @throws ResponseStatusException          404 if the product does not exist
+     * @throws ProductDeletionConflictException if orders, carts, recipe
+     *         ingredients or media use the product, or if another request is
+     *         changing it
+     */
     @Transactional
     public void delete(int productId)
     {
@@ -182,6 +234,17 @@ public class ProductService
     {
         return productRepository.findAllById(productIds);
     }
+    /**
+     * Reads products and locks their rows until the caller's transaction ends.
+     * Checkout uses this so that the stock cannot change between the check and
+     * the deduction.
+     *
+     * @param productIds the products to lock
+     * @return the products that exist; a missing ID is simply not in the list
+     * @throws org.springframework.transaction.IllegalTransactionStateException
+     *         if the caller has no transaction, because the lock would be released
+     *         immediately
+     */
     @Transactional(propagation = Propagation.MANDATORY)
     public List<Product> getByIdsForUpdate(List<Integer> productIds)
     {

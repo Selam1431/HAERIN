@@ -20,6 +20,13 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Business rules for shopping carts. Each method works only on the cart of the
+ * given user, whom the controller takes from the verified token.
+ *
+ * <p>Every change locks the customer first, so simultaneous requests cannot
+ * lose an update. A cart does not reserve stock: checkout checks it again.
+ */
 @Service
 public class ShoppingCartService
 {
@@ -38,6 +45,13 @@ public class ShoppingCartService
         this.userService = userService;
     }
 
+    /**
+     * Reads a cart with its products. Prices are the present ones.
+     *
+     * @param userId the customer
+     * @return the cart; empty if there are no items
+     * @throws IllegalStateException if a cart item refers to a missing product
+     */
     @Transactional(readOnly = true)
     public ShoppingCart getByUserId(int userId)
     {
@@ -101,6 +115,16 @@ public class ShoppingCartService
 
         return cart;
     }
+    /**
+     * Adds one unit of a product. If the product is already in the cart, its
+     * quantity goes up by one instead of adding a second row.
+     *
+     * @param userId    the customer
+     * @param productId the product to add
+     * @return the updated cart
+     * @throws ResponseStatusException 404 if the product does not exist, or 409 if
+     *         the cart already holds all of the stock
+     */
     @Transactional
     public ShoppingCart addProduct(int userId, int productId)
     {
@@ -163,6 +187,16 @@ public class ShoppingCartService
         // Return the updated cart using our optimized batch lookup
         return getByUserId(userId);
     }
+    /**
+     * Replaces the quantity of a product that is already in the cart.
+     *
+     * @param userId    the customer
+     * @param productId the product in the cart
+     * @param quantity  the new quantity, above zero and within the stock
+     * @return the updated cart
+     * @throws ResponseStatusException 400 if the quantity is not above zero, 404 if
+     *         the product is not in the cart, or 409 if there is not enough stock
+     */
     @Transactional
     public ShoppingCart updateProduct(
             int userId, int productId, int quantity)
@@ -218,6 +252,14 @@ public class ShoppingCartService
 
         return getByUserId(userId);
     }
+    /**
+     * Removes one product from the cart, whatever its quantity.
+     *
+     * @param userId    the customer
+     * @param productId the product to remove
+     * @return the updated cart
+     * @throws ResponseStatusException 404 if the product is not in the cart
+     */
     @Transactional
     public ShoppingCart removeProduct(int userId, int productId)
     {
@@ -236,6 +278,12 @@ public class ShoppingCartService
 
         return getByUserId(userId);
     }
+    /**
+     * Removes everything from the cart. Clearing an empty cart also succeeds.
+     *
+     * @param userId the customer
+     * @return an empty cart
+     */
     @Transactional
     public ShoppingCart clearCart(int userId)
     {
@@ -249,9 +297,15 @@ public class ShoppingCartService
         return new ShoppingCart();
     }
 
-    // Locks the customer's cart, then reads it. Call this before any other
-    // read in the transaction, so that the data is current once the lock is
-    // held. The caller's transaction keeps the lock until it ends.
+    /**
+     * Locks the customer's cart, then reads it. Call this before any other read in
+     * the transaction, so that the data is current once the lock is held. The
+     * caller's transaction keeps the lock until it ends.
+     *
+     * @param userId the customer
+     * @return the cart items
+     * @throws ResponseStatusException 404 if the user does not exist
+     */
     @Transactional(propagation = Propagation.MANDATORY)
     public List<CartItem> lockAndGetItems(int userId)
     {
@@ -260,11 +314,21 @@ public class ShoppingCartService
         return shoppingCartRepository.findByUserId(userId);
     }
 
-    // Adds several products as one all-or-nothing operation.
-    // currentItems must come from lockAndGetItems in the same transaction.
-    // additions maps each product ID to the number of packages to add. It is
-    // sorted because inserting a row makes MySQL lock the referenced product:
-    // checkout locks products in the same order, which avoids deadlocks.
+    /**
+     * Adds several products as one all-or-nothing operation. Everything is checked
+     * before anything changes.
+     *
+     * @param userId       the customer
+     * @param currentItems the result of {@link #lockAndGetItems} in the same
+     *                     transaction
+     * @param additions    product ID to number of packages to add. Sorted, because
+     *                     inserting a row makes MySQL lock the referenced product:
+     *                     checkout locks products in the same order, which avoids
+     *                     deadlocks
+     * @return the updated cart
+     * @throws ResponseStatusException 400 if a quantity is not above zero, or 409
+     *         if a product is no longer available or has too little stock
+     */
     @Transactional(propagation = Propagation.MANDATORY)
     public ShoppingCart addProducts(
             int userId,
