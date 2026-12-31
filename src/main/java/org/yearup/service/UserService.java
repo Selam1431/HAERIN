@@ -41,6 +41,16 @@ public class UserService
         User user = userRepository.findByUsername(username);
         return user != null ? user.getId() : -1;
     }
+    /**
+     * Locks the customer's row until the caller's transaction ends. Every cart
+     * change and every checkout takes this lock first, so two requests of the same
+     * customer run one after the other.
+     *
+     * @param userId the customer to lock
+     * @throws ResponseStatusException 404 if the user does not exist
+     * @throws org.springframework.transaction.IllegalTransactionStateException
+     *         if the caller has no transaction
+     */
     @Transactional(propagation = Propagation.MANDATORY)
     public void lockUserForCartUpdate(int userId)
     {
@@ -56,6 +66,12 @@ public class UserService
         return userRepository.existsByUsername(username);
     }
 
+    /**
+     * Saves a user. The plain password is replaced by its BCrypt hash first.
+     *
+     * @param user the user with a plain password
+     * @return the saved user
+     */
     public User create(User user)
     {
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();

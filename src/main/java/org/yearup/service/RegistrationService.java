@@ -10,6 +10,10 @@ import org.yearup.models.User;
 
 import java.nio.charset.StandardCharsets;
 
+/**
+ * Creates customer accounts. Every new account gets the role
+ * {@code ROLE_USER}, whatever the client asked for.
+ */
 @Service
 public class RegistrationService
 {
@@ -27,7 +31,18 @@ public class RegistrationService
         this.profileService = profileService;
     }
 
-    // Creates the user and an empty profile together, or neither.
+    /**
+     * Creates the user and an empty profile together, or neither. The password is
+     * stored as a BCrypt hash.
+     *
+     * @param username the username, which must not be taken
+     * @param password the plain password, at most 72 bytes in UTF-8 because BCrypt
+     *                 cannot hash more
+     * @return the new user
+     * @throws ResponseStatusException 400 if the password is too long or the
+     *         username is taken, also when another request takes it at the same
+     *         moment
+     */
     @Transactional
     public User register(String username, String password)
     {

@@ -30,6 +30,18 @@ public class JWTFilter extends GenericFilterBean {
         this.tokenProvider = tokenProvider;
     }
 
+    /**
+     * Signs the user in for this request if the token is valid. A request without
+     * a valid token continues as anonymous: {@code @PreAuthorize} on the
+     * controllers decides whether that is allowed.
+     *
+     * @param servletRequest  the request, with an optional Bearer token
+     * @param servletResponse the response
+     * @param filterChain     the filters that run next
+     * @throws IOException      if a later filter or the controller fails to read or
+     *                          write
+     * @throws ServletException if a later filter or the controller fails
+     */
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain)
             throws IOException, ServletException {

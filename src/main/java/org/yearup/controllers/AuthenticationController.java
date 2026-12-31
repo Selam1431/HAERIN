@@ -23,6 +23,9 @@ import org.yearup.models.User;
 import org.yearup.security.jwt.JWTFilter;
 import org.yearup.security.jwt.TokenProvider;
 
+/**
+ * Public endpoints for registering and signing in.
+ */
 @RestController
 @CrossOrigin
 @PreAuthorize("permitAll()")
@@ -40,6 +43,15 @@ public class AuthenticationController {
         this.registrationService = registrationService;
     }
 
+    /**
+     * Checks the username and password and returns a signed JWT. The client sends
+     * this token as {@code Authorization: Bearer <token>} in later requests.
+     *
+     * @param loginDto the username and password
+     * @return the token and the user, without the password
+     * @throws ResponseStatusException 401 if the sign-in fails; the message does
+     *         not say whether the username or the password was wrong
+     */
     @RequestMapping(value = "/login", method = RequestMethod.POST)
     public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginDto loginDto) {
         try
@@ -64,6 +76,15 @@ public class AuthenticationController {
         }
     }
 
+    /**
+     * Registers a customer. A role in the request is ignored, so nobody can
+     * register as an administrator.
+     *
+     * @param newUser the username and the password, entered twice
+     * @return the new user with status 201
+     * @throws ResponseStatusException 400 if the passwords differ, the password is
+     *         too long or the username is taken
+     */
     @ResponseStatus(HttpStatus.CREATED)
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {

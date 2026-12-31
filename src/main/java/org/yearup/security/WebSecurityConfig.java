@@ -18,6 +18,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.yearup.security.jwt.JWTFilter;
 import org.yearup.security.jwt.TokenProvider;
 
+/**
+ * Security rules of the API. The URL rules here are open, except for the API
+ * documentation and the management endpoints. The controllers protect their own
+ * methods with {@code @PreAuthorize}, so a new endpoint needs that annotation.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true, securedEnabled = true)
@@ -46,6 +51,11 @@ public class WebSecurityConfig {
         this.jwtAccessDeniedHandler = jwtAccessDeniedHandler;
     }
 
+    /**
+     * Compares passwords with their stored BCrypt hashes at sign-in.
+     *
+     * @return the BCrypt encoder
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -56,6 +66,15 @@ public class WebSecurityConfig {
         return configuration.getAuthenticationManager();
     }
 
+    /**
+     * Configures stateless security: no sessions, a JWT with each request, 401 for
+     * a missing sign-in and 403 for a missing role.
+     *
+     * @param http           the builder from Spring Security
+     * @param apiDocsEnabled whether the API documentation may be opened
+     * @return the finished filter chain
+     * @throws Exception if Spring Security cannot build the chain
+     */
     @Bean
     public SecurityFilterChain filterChain(
             HttpSecurity http,

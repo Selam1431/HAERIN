@@ -21,6 +21,14 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.stream.Collectors;
 
+/**
+ * Creates and checks JSON Web Tokens. A token holds the username, the roles
+ * and an expiration date, and is signed with HS512, so a changed token is
+ * rejected.
+ *
+ * <p>The server stores no sessions. As a result, a token stays valid until it
+ * expires, and a changed role applies only after the next sign-in.
+ */
 @Component
 public class TokenProvider implements InitializingBean
 {
@@ -43,6 +51,10 @@ public class TokenProvider implements InitializingBean
         this.tokenTimeout = tokenTimeoutSeconds * 1000;
     }
 
+    /**
+     * Builds the signing key from the Base64 secret when the application starts.
+     * The application does not start if the secret is too short.
+     */
     @Override
     public void afterPropertiesSet()
     {
@@ -50,6 +62,13 @@ public class TokenProvider implements InitializingBean
         this.key = Keys.hmacShaKeyFor(keyBytes);
     }
 
+    /**
+     * Creates a signed token for a user who has just signed in.
+     *
+     * @param authentication the signed-in user and their roles
+     * @param rememberMe     currently not used: every token has the same lifetime
+     * @return the token
+     */
     public String createToken(Authentication authentication, boolean rememberMe)
     {
         String authorities = authentication.getAuthorities().stream()
@@ -67,6 +86,14 @@ public class TokenProvider implements InitializingBean
                 .compact();
     }
 
+    /**
+     * Reads the user and the roles from a token. The database is not asked.
+     *
+     * @param token the token
+     * @return the user, ready for Spring Security
+     * @throws io.jsonwebtoken.JwtException if the signature is wrong or the token
+     *         has expired
+     */
     public Authentication getAuthentication(String token)
     {
         Claims claims = Jwts.parser()
@@ -85,6 +112,13 @@ public class TokenProvider implements InitializingBean
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);
     }
 
+    /**
+     * Checks the signature and the expiration date.
+     *
+     * @param authToken the token
+     * @return {@code true} if the token can be trusted; {@code false} if it is
+     *         malformed, expired or signed with another key
+     */
     public boolean validateToken(String authToken)
     {
         try
