@@ -10,12 +10,13 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-import java.util.List;
+
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Integer>
 {
     List<Product> findByCategoryId(int categoryId);
+
     boolean existsByCategoryId(int categoryId);// this avoids unnecessary data retrieval
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
