@@ -32,6 +32,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Turns carts into orders and reads a customer's order history. There is no
+ * payment step: checkout records the order only.
+ */
 @Service
 public class OrderService
 {
@@ -58,6 +62,24 @@ public class OrderService
         this.userService = userService;
     }
 
+    /**
+     * Turns the customer's cart into an order, as one database transaction. Either
+     * the order is saved, the stock goes down and the cart is cleared, or nothing
+     * changes at all.
+     *
+     * <p>Two kinds of locks make this safe. The customer lock stops a double click
+     * from creating two orders. The product locks stop two customers from buying
+     * the same last item.
+     *
+     * <p>The order keeps its own copy of the prices, product names, customer name
+     * and address, so later changes do not alter an old receipt.
+     *
+     * @param userId the customer
+     * @return the order confirmation
+     * @throws ResponseStatusException 400 if the cart is empty, the shipping
+     *         address is incomplete or a quantity is not above zero; 409 if a
+     *         product is unavailable or has too little stock
+     */
     @Transactional
     public OrderResponseDto checkout(int userId)
     {
@@ -239,7 +261,13 @@ public class OrderService
         );
     }
 
-    // One page of the customer's orders, newest first
+    /**
+     * Returns one page of the customer's orders, newest first.
+     *
+     * @param userId      the customer
+     * @param pageRequest the page number, from 0, and the page size
+     * @return the orders of this page and the total number of orders
+     */
     @Transactional(readOnly = true)
     public Page<OrderResponseDto> getOrders(
             int userId, OrderPageRequestDto pageRequest)
@@ -252,6 +280,15 @@ public class OrderService
                 orders.getPageable(), orders.getTotalElements());
     }
 
+    /**
+     * Returns one of the customer's own orders.
+     *
+     * @param userId  the customer
+     * @param orderId the order
+     * @return the order as it was at checkout
+     * @throws ResponseStatusException 404 if the order does not exist or belongs to
+     *         someone else; both cases give the same answer on purpose
+     */
     @Transactional(readOnly = true)
     public OrderResponseDto getOrder(int userId, int orderId)
     {

@@ -18,6 +18,10 @@ import org.yearup.service.UserService;
 import java.security.Principal;
 import java.util.List;
 
+/**
+ * Checkout and order history for signed-in customers. The customer always comes
+ * from the token.
+ */
 @RestController
 @RequestMapping("/orders")
 @CrossOrigin
@@ -38,6 +42,14 @@ public class OrdersController
         this.userService = userService;
     }
 
+    /**
+     * Checks out the customer's cart. The request has no body.
+     *
+     * @param principal the signed-in user
+     * @return the new order with status 201
+     * @throws ResponseStatusException 400 if the cart or the address is incomplete,
+     *         or 409 if there is not enough stock
+     */
     @PostMapping
     public ResponseEntity<OrderResponseDto> checkout(
             Principal principal)
@@ -51,7 +63,14 @@ public class OrdersController
                 .body(order);
     }
 
-    // The body stays a plain list, so the total travels in a header.
+    /**
+     * Returns one page of the customer's orders, newest first. The body stays a
+     * plain list, so the total number travels in the {@code X-Total-Count} header.
+     *
+     * @param pageRequest the page number, from 0, and the page size
+     * @param principal   the signed-in user
+     * @return the orders of this page
+     */
     @GetMapping
     @CrossOrigin(exposedHeaders = TOTAL_COUNT)
     public ResponseEntity<List<OrderResponseDto>> getOrders(
@@ -66,6 +85,15 @@ public class OrdersController
                 .body(orders.getContent());
     }
 
+    /**
+     * Returns one of the customer's own orders.
+     *
+     * @param orderId   the order
+     * @param principal the signed-in user
+     * @return the order
+     * @throws ResponseStatusException 404 if the order does not exist or belongs to
+     *         another customer
+     */
     @GetMapping("/{orderId}")
     public OrderResponseDto getOrder(
             @PathVariable int orderId,
